@@ -26,9 +26,9 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").match
     update();
 })();
 
-// Fade and lift the nav and each section into view as they scroll in.
+// Fade and lift each section into view as they scroll in.
 (function () {
-    const targets = document.querySelectorAll("header.nav, main > section");
+    const targets = document.querySelectorAll("main > section");
     if (reduceMotion || !("IntersectionObserver" in window)) return;
 
     const observer = new IntersectionObserver(function (entries) {

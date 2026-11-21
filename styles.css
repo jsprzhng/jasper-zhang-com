@@ -17,7 +17,7 @@
     }
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; } /* keeps section headings clear of the fixed nav */
 body {
     margin: 0;
     background: var(--bg);
@@ -73,7 +73,13 @@ a:hover { text-decoration: underline; }
 .js .reveal.is-visible { opacity: 1; translate: 0 0; }
 
 /* ---------- Nav ---------- */
-header.nav { border-bottom: 1px solid var(--border); }
+header.nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    border-bottom: 1px solid var(--border);
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
+    -webkit-backdrop-filter: blur(12px) saturate(1.4);
+            backdrop-filter: blur(12px) saturate(1.4);
+}
 header.nav .wrap {
     display: flex; justify-content: space-between; align-items: center;
     flex-wrap: wrap; gap: 8px; padding-top: 16px; padding-bottom: 16px;
