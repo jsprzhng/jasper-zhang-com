@@ -60,10 +60,69 @@
 
         h2 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 20px; }
 
-        .projects { display: grid; gap: 16px; }
+        .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .section-head h2 { margin: 0; }
+        .scroll-controls { display: flex; gap: 8px; }
+        .scroll-btn {
+            width: 34px; height: 34px; display: grid; place-items: center;
+            border: 1px solid var(--border); border-radius: 999px;
+            background: var(--card); color: var(--fg); cursor: pointer;
+            font-size: 16px; line-height: 1;
+            transition: border-color .2s, opacity .2s, transform .2s;
+        }
+        .scroll-btn:hover:not(:disabled) { border-color: var(--accent); transform: scale(1.06); }
+        .scroll-btn:disabled { opacity: .35; cursor: default; }
+
+        /* The strip bleeds out to the page gutter, with matching inner padding,
+           so cards scroll edge to edge but rest aligned with the content. */
+        .projects {
+            --gutter: 20px;
+            --fade-l: 0px; --fade-r: 0px;
+            display: flex; gap: 16px;
+            margin: 0 calc(-1 * var(--gutter));
+            padding: 8px var(--gutter) 18px;
+            scroll-padding-inline: var(--gutter);
+            overflow-x: auto; overscroll-behavior-x: contain;
+            scroll-snap-type: x proximity;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+            -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent 100%);
+                    mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent 100%);
+        }
+        .projects.fade-l { --fade-l: 48px; }
+        .projects.fade-r { --fade-r: 48px; }
+        .projects:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 10px; -webkit-mask-image: none; mask-image: none; }
+        .projects::-webkit-scrollbar { height: 8px; }
+        .projects::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+        .projects::-webkit-scrollbar-track { background: transparent; }
         .project {
+            flex: 0 0 min(300px, 82%);
+            scroll-snap-align: start;
             background: var(--card); border: 1px solid var(--border);
             border-radius: 10px; padding: 20px;
+            transition: translate .25s ease, border-color .25s ease, box-shadow .25s ease;
+        }
+        .project:hover, .project:focus-within {
+            translate: 0 -4px;
+            border-color: var(--accent);
+            box-shadow: 0 10px 24px -12px rgb(0 0 0 / .25);
+        }
+
+        /* Cards ease in and out as they cross the edges of the strip (where supported). */
+        @keyframes card-in  { from { opacity: .35; scale: .92; } to { opacity: 1; scale: 1; } }
+        @keyframes card-out { from { opacity: 1; scale: 1; } to { opacity: .35; scale: .92; } }
+        @supports (animation-timeline: view()) {
+            .project {
+                animation: card-in linear both, card-out linear forwards;
+                animation-timeline: view(inline), view(inline);
+                animation-range: entry 0% entry 100%, exit 0% exit 100%;
+            }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .projects { scroll-behavior: auto; }
+            .project { animation: none; transition: none; }
+            .project:hover, .project:focus-within { translate: none; }
         }
         .project h3 { margin: 0 0 6px; font-size: 1.1rem; }
         .project p { margin: 0 0 12px; color: var(--muted); }
@@ -114,8 +173,14 @@
         </section>
 
         <section id="projects">
-            <h2>Projects</h2>
-            <div class="projects">
+            <div class="section-head">
+                <h2>Projects</h2>
+                <div class="scroll-controls">
+                    <button class="scroll-btn" type="button" data-dir="-1" aria-label="Previous projects" aria-controls="project-strip">&#8592;</button>
+                    <button class="scroll-btn" type="button" data-dir="1" aria-label="Next projects" aria-controls="project-strip">&#8594;</button>
+                </div>
+            </div>
+            <div class="projects" id="project-strip" tabindex="0" role="region" aria-label="Projects, scroll horizontally">
                 <article class="project">
                     <h3><a href="#">Project One</a></h3>
                     <p>A short description of what this project does and the problem it solves.</p>
@@ -167,6 +232,40 @@
         <div class="wrap">© <span id="year">2026</span> Jasper Zhang</div>
     </footer>
 
-    <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+    <script>
+        document.getElementById("year").textContent = new Date().getFullYear();
+
+        // Project strip: edge fades that only show when there's more to scroll,
+        // and arrow buttons that glide one card at a time.
+        (function () {
+            const strip = document.getElementById("project-strip");
+            const buttons = document.querySelectorAll(".scroll-btn");
+            if (!strip) return;
+
+            function update() {
+                const max = strip.scrollWidth - strip.clientWidth;
+                const atStart = strip.scrollLeft <= 1;
+                const atEnd = strip.scrollLeft >= max - 1;
+                strip.classList.toggle("fade-l", !atStart);
+                strip.classList.toggle("fade-r", !atEnd);
+                buttons.forEach(function (b) {
+                    b.disabled = b.dataset.dir === "-1" ? atStart : atEnd;
+                });
+                document.querySelector(".scroll-controls").hidden = max <= 1;
+            }
+
+            buttons.forEach(function (b) {
+                b.addEventListener("click", function () {
+                    const card = strip.querySelector(".project");
+                    const step = card ? card.offsetWidth + 16 : strip.clientWidth * 0.8;
+                    strip.scrollBy({ left: step * Number(b.dataset.dir) });
+                });
+            });
+
+            strip.addEventListener("scroll", update, { passive: true });
+            window.addEventListener("resize", update);
+            update();
+        })();
+    </script>
 </body>
 </html>
