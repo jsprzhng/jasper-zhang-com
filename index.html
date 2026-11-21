@@ -1,6 +1,173 @@
 <!DOCTYPE html>
-<html>
-    <body>
-        <h1>Hello from CloudFlare!</h1>
-    </body>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Jasper Zhang</title>
+    <meta name="description" content="Jasper Zhang — engineer. Projects, experience, and contact.">
+    <style>
+        :root {
+            --bg: #fafaf9;
+            --fg: #1c1917;
+            --muted: #57534e;
+            --border: #e7e5e4;
+            --card: #ffffff;
+            --accent: #2563eb;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0c0a09;
+                --fg: #f5f5f4;
+                --muted: #a8a29e;
+                --border: #292524;
+                --card: #1c1917;
+                --accent: #60a5fa;
+            }
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--fg);
+            font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        }
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .wrap { max-width: 720px; margin: 0 auto; padding: 0 20px; }
+
+        header.nav {
+            border-bottom: 1px solid var(--border);
+        }
+        header.nav .wrap {
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 8px; padding-top: 16px; padding-bottom: 16px;
+        }
+        .brand { font-weight: 600; color: var(--fg); }
+        nav a { margin-left: 20px; color: var(--muted); font-size: 15px; }
+        nav a:first-child { margin-left: 0; }
+
+        section { padding: 56px 0 8px; }
+        .hero { padding-top: 72px; }
+        .hero h1 { font-size: clamp(2rem, 6vw, 2.75rem); line-height: 1.15; margin: 0 0 12px; }
+        .hero p { color: var(--muted); font-size: 1.125rem; margin: 0 0 24px; max-width: 560px; }
+        .links { display: flex; flex-wrap: wrap; gap: 12px; }
+        .btn {
+            display: inline-block; padding: 8px 16px; border: 1px solid var(--border);
+            border-radius: 8px; color: var(--fg); background: var(--card); font-size: 15px;
+        }
+        .btn:hover { border-color: var(--accent); text-decoration: none; }
+
+        h2 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 20px; }
+
+        .projects { display: grid; gap: 16px; }
+        .project {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 10px; padding: 20px;
+        }
+        .project h3 { margin: 0 0 6px; font-size: 1.1rem; }
+        .project p { margin: 0 0 12px; color: var(--muted); }
+        .tags { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; list-style: none; }
+        .tags li {
+            font-size: 12px; padding: 2px 8px; border-radius: 999px;
+            border: 1px solid var(--border); color: var(--muted);
+        }
+
+        .timeline { list-style: none; padding: 0; margin: 0; }
+        .timeline li {
+            display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+            padding: 12px 0; border-bottom: 1px solid var(--border);
+        }
+        .timeline .role { font-weight: 500; }
+        .timeline .org { color: var(--muted); }
+        .timeline .date { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+
+        .skills { color: var(--muted); margin: 0; }
+
+        footer {
+            margin-top: 64px; padding: 24px 0 40px; border-top: 1px solid var(--border);
+            color: var(--muted); font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <header class="nav">
+        <div class="wrap">
+            <a class="brand" href="#">Jasper Zhang</a>
+            <nav>
+                <a href="#projects">Projects</a>
+                <a href="#experience">Experience</a>
+                <a href="#contact">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <section class="hero">
+            <h1>Hi, I'm Jasper.</h1>
+            <p>I'm an engineer who likes building useful things. This site collects
+               my projects, experience, and ways to get in touch.</p>
+            <div class="links">
+                <a class="btn" href="https://github.com/">GitHub</a>
+                <a class="btn" href="https://www.linkedin.com/">LinkedIn</a>
+                <a class="btn" href="resume.pdf">Résumé</a>
+            </div>
+        </section>
+
+        <section id="projects">
+            <h2>Projects</h2>
+            <div class="projects">
+                <article class="project">
+                    <h3><a href="#">Project One</a></h3>
+                    <p>A short description of what this project does and the problem it solves.</p>
+                    <ul class="tags"><li>Python</li><li>API</li></ul>
+                </article>
+                <article class="project">
+                    <h3><a href="#">Project Two</a></h3>
+                    <p>A short description of what this project does and the problem it solves.</p>
+                    <ul class="tags"><li>TypeScript</li><li>Web</li></ul>
+                </article>
+                <article class="project">
+                    <h3><a href="#">Project Three</a></h3>
+                    <p>A short description of what this project does and the problem it solves.</p>
+                    <ul class="tags"><li>C++</li><li>Embedded</li></ul>
+                </article>
+            </div>
+        </section>
+
+        <section id="experience">
+            <h2>Experience</h2>
+            <ul class="timeline">
+                <li>
+                    <span><span class="role">Role Title</span> · <span class="org">Company</span></span>
+                    <span class="date">20XX – Present</span>
+                </li>
+                <li>
+                    <span><span class="role">Role Title</span> · <span class="org">Company</span></span>
+                    <span class="date">20XX – 20XX</span>
+                </li>
+                <li>
+                    <span><span class="role">Degree, Field</span> · <span class="org">University</span></span>
+                    <span class="date">20XX – 20XX</span>
+                </li>
+            </ul>
+        </section>
+
+        <section id="skills">
+            <h2>Skills</h2>
+            <p class="skills">Languages, frameworks, and tools go here — e.g. Python · TypeScript · Go · SQL · Docker · AWS</p>
+        </section>
+
+        <section id="contact">
+            <h2>Contact</h2>
+            <p>The best way to reach me is by email: <a href="mailto:hello@jasper-zhang.com">hello@jasper-zhang.com</a>.</p>
+        </section>
+    </main>
+
+    <footer>
+        <div class="wrap">© <span id="year">2026</span> Jasper Zhang</div>
+    </footer>
+
+    <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
 </html>
