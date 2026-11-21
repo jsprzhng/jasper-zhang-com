@@ -1,0 +1,189 @@
+:root {
+    --bg: #fafaf9;
+    --fg: #1c1917;
+    --muted: #57534e;
+    --border: #e7e5e4;
+    --card: #ffffff;
+    --accent: #2563eb;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #0c0a09;
+        --fg: #f5f5f4;
+        --muted: #a8a29e;
+        --border: #292524;
+        --card: #1c1917;
+        --accent: #60a5fa;
+    }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 720px; margin: 0 auto; padding: 0 20px; }
+
+/* ---------- Splash ----------
+   The splash is taller than the screen. Its content stays pinned while you
+   scroll through the extra height, fading and drifting away (driven by --p,
+   0 → 1, set in main.js), so the page eases into the content below instead
+   of cutting straight to it. */
+.splash {
+    --p: 0;
+    height: 165vh; height: 165svh;
+    padding: 0;
+}
+.splash-inner {
+    position: sticky; top: 0;
+    height: 100vh; height: 100svh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 48px clamp(16px, 4vw, 56px);
+    opacity: calc(1 - var(--p) * 1.15);
+    transform: translateY(calc(var(--p) * -8vh)) scale(calc(1 - var(--p) * 0.05));
+    transform-origin: left center;
+    will-change: opacity, transform;
+}
+.splash h1 {
+    margin: 0; max-width: 60%;
+    font-size: clamp(2.75rem, 10vw, 8.5rem);
+    line-height: .95; letter-spacing: -0.04em; font-weight: 800;
+}
+.splash p {
+    margin: clamp(14px, 2.5vw, 32px) 0 0; max-width: min(18ch, 60%);
+    font-size: clamp(1.25rem, 3.6vw, 3rem);
+    line-height: 1.1; letter-spacing: -0.02em; font-weight: 600;
+    color: var(--muted);
+}
+@media (max-width: 600px) {
+    /* On phones the name needs the width; the right side stays open via text length. */
+    .splash h1, .splash p { max-width: 100%; }
+}
+
+/* ---------- Reveal on scroll ----------
+   Only applied when JS runs (html.js), so content is never hidden without it. */
+.js .reveal {
+    opacity: 0; translate: 0 28px;
+    transition: opacity .8s ease, translate .8s cubic-bezier(.2, .7, .2, 1);
+}
+.js .reveal.is-visible { opacity: 1; translate: 0 0; }
+
+/* ---------- Nav ---------- */
+header.nav { border-bottom: 1px solid var(--border); }
+header.nav .wrap {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 8px; padding-top: 16px; padding-bottom: 16px;
+}
+.brand { font-weight: 600; color: var(--fg); }
+nav a { margin-left: 20px; color: var(--muted); font-size: 15px; }
+nav a:first-child { margin-left: 0; }
+
+/* ---------- Sections ---------- */
+section { padding: 56px 0 8px; }
+.links { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn {
+    display: inline-block; padding: 8px 16px; border: 1px solid var(--border);
+    border-radius: 8px; color: var(--fg); background: var(--card); font-size: 15px;
+}
+.btn:hover { border-color: var(--accent); text-decoration: none; }
+
+h2 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 20px; }
+
+.section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.section-head h2 { margin: 0; }
+.scroll-controls { display: flex; gap: 8px; }
+.scroll-btn {
+    width: 34px; height: 34px; display: grid; place-items: center;
+    border: 1px solid var(--border); border-radius: 999px;
+    background: var(--card); color: var(--fg); cursor: pointer;
+    font-size: 16px; line-height: 1;
+    transition: border-color .2s, opacity .2s, transform .2s;
+}
+.scroll-btn:hover:not(:disabled) { border-color: var(--accent); transform: scale(1.06); }
+.scroll-btn:disabled { opacity: .35; cursor: default; }
+
+/* ---------- Project strip ----------
+   The strip bleeds out to the page gutter, with matching inner padding,
+   so cards scroll edge to edge but rest aligned with the content. */
+.projects {
+    --gutter: 20px;
+    --fade-l: 0px; --fade-r: 0px;
+    display: flex; gap: 16px;
+    margin: 0 calc(-1 * var(--gutter));
+    padding: 8px var(--gutter) 18px;
+    scroll-padding-inline: var(--gutter);
+    overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent 100%);
+            mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent 100%);
+}
+.projects.fade-l { --fade-l: 48px; }
+.projects.fade-r { --fade-r: 48px; }
+.projects:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 10px; -webkit-mask-image: none; mask-image: none; }
+.projects::-webkit-scrollbar { height: 8px; }
+.projects::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+.projects::-webkit-scrollbar-track { background: transparent; }
+.project {
+    flex: 0 0 min(300px, 82%);
+    scroll-snap-align: start;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 20px;
+    transition: translate .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+.project:hover, .project:focus-within {
+    translate: 0 -4px;
+    border-color: var(--accent);
+    box-shadow: 0 10px 24px -12px rgb(0 0 0 / .25);
+}
+.project h3 { margin: 0 0 6px; font-size: 1.1rem; }
+.project p { margin: 0 0 12px; color: var(--muted); }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; list-style: none; }
+.tags li {
+    font-size: 12px; padding: 2px 8px; border-radius: 999px;
+    border: 1px solid var(--border); color: var(--muted);
+}
+
+/* Cards ease in and out as they cross the edges of the strip (where supported). */
+@keyframes card-in  { from { opacity: .35; scale: .92; } to { opacity: 1; scale: 1; } }
+@keyframes card-out { from { opacity: 1; scale: 1; } to { opacity: .35; scale: .92; } }
+@supports (animation-timeline: view()) {
+    .project {
+        animation: card-in linear both, card-out linear forwards;
+        animation-timeline: view(inline), view(inline);
+        animation-range: entry 0% entry 100%, exit 0% exit 100%;
+    }
+}
+
+/* ---------- Experience, skills, footer ---------- */
+.timeline { list-style: none; padding: 0; margin: 0; }
+.timeline li {
+    display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+}
+.timeline .role { font-weight: 500; }
+.timeline .org { color: var(--muted); }
+.timeline .date { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+
+.skills { color: var(--muted); margin: 0; }
+
+footer {
+    margin-top: 64px; padding: 24px 0 40px; border-top: 1px solid var(--border);
+    color: var(--muted); font-size: 14px;
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+    html, .projects { scroll-behavior: auto; }
+    .splash { height: auto; }
+    .splash-inner { position: static; opacity: 1; transform: none; }
+    .js .reveal { opacity: 1; translate: none; transition: none; }
+    .project { animation: none; transition: none; }
+    .project:hover, .project:focus-within { translate: none; }
+}
