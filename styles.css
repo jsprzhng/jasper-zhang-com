@@ -187,3 +187,10 @@ footer {
     .project { animation: none; transition: none; }
     .project:hover, .project:focus-within { translate: none; }
 }
+
+.splash-inner {
+    background:
+        /* fades from the page color on the left to clear on the right, so the text stays readable */
+        linear-gradient(to right, var(--bg) 0%, color-mix(in srgb, var(--bg) 70%, transparent) 45%, transparent 100%),
+        url("images/hero.jpg") center / cover no-repeat;
+}
