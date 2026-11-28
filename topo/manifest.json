@@ -1,5 +1,14 @@
 [
   {
+    "slug": "dinosaur-provincial-park",
+    "name": "Dinosaur Provincial Park",
+    "svg": "topo/dinosaur-provincial-park.svg",
+    "coords": "50.75°N 111.56°W",
+    "elev": "650–750 m",
+    "interval_m": 5,
+    "photo": "topo/dinosaur-provincial-park.webp"
+  },
+  {
     "slug": "glacier-national-park",
     "name": "Glacier National Park",
     "svg": "topo/glacier-national-park.svg",
