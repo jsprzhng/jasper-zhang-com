@@ -1,0 +1,27 @@
+# Copy this file to hikes/<slug>.yaml (or run: python -m tools.topo new <slug>).
+# Only `name` and ONE location are required; everything else has a sensible default.
+# Paths may be written relative to this hikes/ folder (photos/x.jpg) or to the
+# repo root (hikes/photos/x.jpg); both work.
+
+name: Garibaldi Lake
+
+# --- Location: give ONE of these three -------------------------------------
+# Precedence if several are given: bbox > gpx > center.
+center: { lat: 49.9330, lon: -123.0300 }   # decimal degrees, LATITUDE FIRST
+span_km: 8                                  # width of the map around the center (default 8)
+# gpx: gpx/garibaldi.gpx                    # fit the map to a track (+ padding_km)
+# bbox: { west: -123.10, south: 49.88, east: -122.96, north: 49.98 }
+
+# --- Photo marker (optional) ------------------------------------------------
+# A photo with GPS data in its EXIF, or exact coordinates in `marker`.
+# photo: photos/garibaldi.jpg               # shown when the marker is hovered, tapped or focused
+# marker: { lat: 49.9312, lon: -123.0251 }  # overrides the photo's EXIF location
+
+# --- Optional overrides (defaults are computed automatically) ---------------
+# interval_m: 40          # contour interval in metres; default = auto
+# target_lines: 40        # how many contour levels the auto interval aims for (default 40)
+# smoothing: 1.0          # Gaussian sigma in DEM pixels before contouring (default 1.0)
+# aspect: "16:9"          # width:height of the map (default 16:9)
+# padding_km: 1.0         # extra margin around a GPX track (default 1.0)
+# source: copernicus      # copernicus (default, global 30 m) | nrcan (Canada only)
+# in_rotation: true       # false = keep the file but don't show it on the site
