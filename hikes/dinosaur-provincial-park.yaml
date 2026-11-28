@@ -1,8 +1,8 @@
 name: Dinosaur Provincial Park
-# Framed so the marker sits ~82% across and ~28% down: right of the hero text even on
-# phones held sideways, and above the text band on phones held upright.
-# 14 km takes in the Red Deer River valley and the badland coulees south of it.
-center: { lat: 50.74866, lon: -111.56073 }
+# Framed so the marker sits ~58% across and ~20% down (top centre): above and right of the
+# hero text, and in a different spot from the other hikes' markers.
+# 14 km takes in the badland coulees and the Red Deer River valley.
+center: { lat: 50.74299, lon: -111.51302 }
 span_km: 14
 photo: "photos/Dinosaur Provincial Park.jpg"
 marker: { lat: 50.7642436895713, lon: -111.49711981200542 }   # the photo has no GPS in its EXIF
