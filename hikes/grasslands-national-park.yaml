@@ -1,0 +1,9 @@
+name: Grasslands National Park
+# Framed so the photo marker sits right of and below the hero text on every screen size;
+# 18 km takes in the western escarpment, the coulees and the Frenchman River valley.
+center: { lat: 49.2113, lon: -107.6134 }
+span_km: 18
+photo: photos/Grasslands.jpg
+marker: { lat: 49.191228, lon: -107.563875 }   # the photo has no GPS in its EXIF
+interval_m: 5        # low relief (~190 m), so a fine interval to show the valleys
+smoothing: 1.6       # tames the jagged badlands edges

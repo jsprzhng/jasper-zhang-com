@@ -9,6 +9,15 @@
     "photo": "topo/garibaldi-lake.webp"
   },
   {
+    "slug": "grasslands-national-park",
+    "name": "Grasslands National Park",
+    "svg": "topo/grasslands-national-park.svg",
+    "coords": "49.21°N 107.61°W",
+    "elev": "750–900 m",
+    "interval_m": 5,
+    "photo": "topo/grasslands-national-park.webp"
+  },
+  {
     "slug": "joffre-lakes",
     "name": "Joffre Lakes",
     "svg": "topo/joffre-lakes.svg",
