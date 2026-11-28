@@ -108,7 +108,9 @@ def test_first_load_draws_in(browser, base_url, shots):
     assert page.locator("h1").inner_text() == "Jasper Zhang"
     assert page.locator(".hero > p").is_visible()
     page.wait_for_selector(".topo.is-drawing svg path", state="attached")
-    page.wait_for_timeout(650)
+    # time from when drawing actually starts: on a cold load the page doesn't render (and the
+    # animation clock doesn't start) until the render-blocking web-font stylesheet arrives
+    page.wait_for_function("document.getAnimations().some(a => a.animationName === 'topo-draw' && a.currentTime >= 600)")
     mid = drawn_fraction(page)
     page.screenshot(path=shots / f"{browser.name}-1-draw-in-midway.png")
     page.wait_for_timeout(2200)
@@ -444,13 +446,16 @@ CARD_LAYOUT = """() => {
       const e = document.elementFromPoint(x, y); if (e && e.closest('.topo-tag')) tagOnTop = true; }
   return { rect: c, shape: (img.clientWidth / img.clientHeight) / (img.naturalWidth / img.naturalHeight),
            coversText: hit(c, glyphs('h1')) || hit(c, glyphs('.hero > p')),
-           coversMarker: hit(c, R(document.querySelector('.topo-marker'))), tagOnTop };
+           coversMarker: hit(c, R(document.querySelector('.topo-marker'))), tagOnTop,
+           gapToMarker: (() => { const m = R(document.querySelector('.topo-marker'));
+               const dx = Math.max(0, m[0] - c[2], c[0] - m[2]), dy = Math.max(0, m[1] - c[3], c[1] - m[3]);
+               return Math.hypot(dx, dy); })() };
 }"""
 
 
 @pytest.mark.parametrize("vp", [DESKTOP, MOBILE, {"width": 768, "height": 1024}, {"width": 2560, "height": 1300},
                                 {"width": 844, "height": 390}], ids=lambda v: f"{v['width']}x{v['height']}")
-def test_photo_card_shows_whole_photo_clear_of_text_and_marker(browser, base_url, shots, vp):
+def test_photo_card_shows_whole_photo_beside_marker(browser, base_url, shots, vp):
     touch = vp["width"] < 1000
     page = new_page(browser, viewport=vp, reduced_motion="reduce", has_touch=touch)
     page.goto(base_url)
@@ -464,6 +469,11 @@ def test_photo_card_shows_whole_photo_clear_of_text_and_marker(browser, base_url
     k = page.evaluate(CARD_LAYOUT)
     assert abs(k["shape"] - 1) < 0.02, "the card crops the photo"
     assert k["rect"][0] >= 0 and k["rect"][1] >= 0 and k["rect"][2] <= vp["width"] and k["rect"][3] <= vp["height"], k["rect"]
-    assert not k["coversText"], "the card covers the name or tagline"
+    portrait = vp["width"] <= 700 or vp["width"] <= vp["height"]
+    if portrait:
+        # phones / upright tablets: right beside the marker, like on a monitor (may cover the name)
+        assert k["gapToMarker"] <= 24, f"card is {k['gapToMarker']:.0f}px from the marker"
+    else:
+        assert not k["coversText"], "the card covers the name or tagline"
     assert not k["coversMarker"], "the card covers the marker"
     assert not k["tagOnTop"], "the coordinate tag is drawn over the card"

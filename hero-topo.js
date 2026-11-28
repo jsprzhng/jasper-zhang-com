@@ -197,10 +197,14 @@
         if (!card.hidden) layoutCard();
     }
 
-    // Lay the card out where it covers neither the name + tagline nor the marker: the clear
-    // space right of, above or below the text, split around the marker. Whichever space shows
-    // the photo biggest wins. Only if none can show it at a usable size does the card fall back
-    // to overlapping the text (never the marker).
+    // Lay the card out next to the marker, never covering it.
+    // Landscape screens (laptops, monitors): use the clear space right of, above or below the
+    // name + tagline, split around the marker, whichever shows the photo biggest; only fall back
+    // to overlapping the text if none can show it at a usable size.
+    // Portrait screens (phones, upright tablets): the text spans the width, so text-free space
+    // is far from the marker. There the card opens right beside the marker, like on a monitor,
+    // and may cover the name while it's open.
+    var portrait = window.matchMedia("(max-width: 700px), (max-aspect-ratio: 1/1)");
     function layoutCard() {
         var h = hero.getBoundingClientRect(), t = textRect(), m = marker.getBoundingClientRect();
         var E = 12, P = 12, G = 10, MIN = 110;
@@ -232,7 +236,7 @@
             });
             return best;
         }
-        var best = pick(clear, MIN) || pick([hero_], 0);
+        var best = (portrait.matches ? null : pick(clear, MIN)) || pick([hero_], 0);
         if (!best) return;
         var rg = best.rg, f = best.f;
         // the caption may wrap at this width: re-measure it and refit until the size settles
