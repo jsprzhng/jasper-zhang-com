@@ -4,27 +4,33 @@ Source for [jasper-zhang.com](https://jasper-zhang.com), the personal website an
 
 ## Overview
 
-A small, fast, single-page site that introduces who I am and collects my work in one place. It has:
+A small, fast, multi-page static site:
 
-- **Intro**: a short bio with links to GitHub, LinkedIn, and my résumé
-- **Projects**: cards with a short description and tech tags for each project
-- **Experience**: a timeline of roles and education
-- **Skills**: the languages, frameworks, and tools I work with
-- **Contact**: how to reach me
+- **Home** (`index.html`): a full-screen hero with my name and title
+- **Projects** (`projects.html`): cards with a short description and tags for each project
+- **Photography** (`photography.html`): a photo gallery
+- **Contacts** (`contact.html`): email, LinkedIn, and résumé
+
+A fixed menu bar sits at the top of every page. "JZ" on the left links home, and the buttons on the right open each page.
 
 ## Tech
 
-- Plain HTML and CSS in a single `index.html`, with no framework, build step, or dependencies
-- Responsive layout that works from phone width up
-- Automatic light and dark themes via `prefers-color-scheme`
-- A one-line script that keeps the footer year current
+- Plain HTML and CSS, with no framework, build step, or dependencies
+- One shared stylesheet (`styles.css`) and a one-line script (`main.js`) that keeps the footer year current
+- Responsive layout and automatic light/dark themes via `prefers-color-scheme`
+- Typeset in [Source Serif 4](https://fonts.google.com/specimen/Source+Serif+4), loaded from Google Fonts
 
 ## Project structure
 
 ```
 .
-├── index.html   # The entire site: markup, styles, and the footer-year script
-└── README.md
+├── index.html        # Hero / home page
+├── projects.html     # Projects
+├── photography.html  # Photo gallery
+├── contact.html      # Contacts
+├── styles.css        # Shared styles
+├── main.js           # Footer year
+└── images/
 ```
 
 ## Running locally
@@ -39,17 +45,15 @@ python -m http.server 8000
 
 ## Editing content
 
-All content is in `index.html`:
+| To change… | Edit                                                                                  |
+| ---------- | ------------------------------------------------------------------------------------- |
+| Menu bar   | the `<header class="nav">` block, which is repeated at the top of each page            |
+| Projects   | the `<article class="card">` entries in `projects.html`; copy one to add another       |
+| Photos     | the `<figure>` entries in `photography.html`; put images in `images/`                  |
+| Contacts   | the list in `contact.html`                                                            |
+| Colors     | the CSS variables in `:root` (light) and the `prefers-color-scheme: dark` block (dark) |
 
-| To change…    | Edit                                                                                    |
-| ------------- | --------------------------------------------------------------------------------------- |
-| Bio and links | the `.hero` section (update the GitHub/LinkedIn URLs to your profiles)                  |
-| Projects      | the `<article class="project">` cards in `#projects`; copy one to add another           |
-| Experience    | the `<li>` entries in `.timeline`                                                       |
-| Skills        | the paragraph in `#skills`                                                              |
-| Colors        | the CSS variables in `:root` (light) and the `prefers-color-scheme: dark` block (dark)  |
-
-The résumé button links to `resume.pdf`. Add that file to the repo root so the link works.
+The résumé link points to `resume.pdf`. Add that file to the repo root so the link works.
 
 ## Deployment
 

@@ -4,96 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Jasper Zhang</title>
-    <meta name="description" content="Jasper Zhang — engineer. Projects, experience, and contact.">
+    <meta name="description" content="Jasper Zhang, Mechanical Engineering student at the University of Waterloo.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap">
     <link rel="stylesheet" href="styles.css">
     <script src="main.js" defer></script>
 </head>
 <body>
     <header class="nav">
         <div class="wrap">
-            <a class="brand" href="#top">Jasper Zhang</a>
+            <a class="brand" href="index.html" aria-label="Jasper Zhang, home">JZ</a>
             <nav>
-                <a href="#projects">Projects</a>
-                <a href="#experience">Experience</a>
-                <a href="#contact">Contact</a>
+                <a href="projects.html">Projects</a>
+                <a href="photography.html">Photography</a>
+                <a href="contact.html">Contacts</a>
             </nav>
         </div>
     </header>
 
-    <section class="splash" id="top">
-        <div class="splash-inner">
+    <main>
+        <section class="hero">
             <h1>Jasper Zhang</h1>
-            <p>+ Tater and Mash 🐱🐱.</p>
-        </div>
-    </section>
-
-    <main class="wrap">
-        <section class="intro">
-            <div class="links">
-                <a class="btn" href="https://www.linkedin.com/in/jasper-zhang08/">LinkedIn</a>
-                <a class="btn" href="resume.pdf">Résumé</a>
-            </div>
-        </section>
-
-        <section id="projects">
-            <div class="section-head">
-                <h2>Projects</h2>
-                <div class="scroll-controls">
-                    <button class="scroll-btn" type="button" data-dir="-1" aria-label="Previous projects" aria-controls="project-strip">&#8592;</button>
-                    <button class="scroll-btn" type="button" data-dir="1" aria-label="Next projects" aria-controls="project-strip">&#8594;</button>
-                </div>
-            </div>
-            <div class="projects" id="project-strip" tabindex="0" role="region" aria-label="Projects, scroll horizontally">
-                <article class="project">
-                    <h3><a href="#">Project One</a></h3>
-                    <p>A short description of what this project does and the problem it solves.</p>
-                    <ul class="tags"><li>Python</li><li>API</li></ul>
-                </article>
-                <article class="project">
-                    <h3><a href="#">Project Two</a></h3>
-                    <p>A short description of what this project does and the problem it solves.</p>
-                    <ul class="tags"><li>TypeScript</li><li>Web</li></ul>
-                </article>
-                <article class="project">
-                    <h3><a href="#">Project Three</a></h3>
-                    <p>A short description of what this project does and the problem it solves.</p>
-                    <ul class="tags"><li>C++</li><li>Embedded</li></ul>
-                </article>
-            </div>
-        </section>
-
-        <section id="experience">
-            <h2>Experience</h2>
-            <ul class="timeline">
-                <li>
-                    <span><span class="role">Role Title</span> · <span class="org">Company</span></span>
-                    <span class="date">20XX – Present</span>
-                </li>
-                <li>
-                    <span><span class="role">Role Title</span> · <span class="org">Company</span></span>
-                    <span class="date">20XX – 20XX</span>
-                </li>
-                <li>
-                    <span><span class="role">Degree, Field</span> · <span class="org">University</span></span>
-                    <span class="date">20XX – 20XX</span>
-                </li>
-            </ul>
-        </section>
-
-        <section id="skills">
-            <h2>Skills</h2>
-            <p class="skills">Languages, frameworks, and tools go here — e.g. Python · TypeScript · Go · SQL · Docker · AWS</p>
-        </section>
-
-        <section id="contact">
-            <h2>Contact</h2>
-            <p>The best way to reach me is by email: <a href="mailto:hello@jasper-zhang.com">hello@jasper-zhang.com</a>.</p>
+            <p>Mechanical Engineering Student at the University of Waterloo</p>
         </section>
     </main>
 
     <footer>
         <div class="wrap">© <span id="year">2026</span> Jasper Zhang</div>
     </footer>
-
 </body>
 </html>
