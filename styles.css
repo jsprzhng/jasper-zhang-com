@@ -229,27 +229,18 @@ main { flex: 1; padding-top: var(--nav-h); }
 }
 .page .lede { margin: 0 0 40px; color: var(--muted); font-size: 1.1rem; }
 
-/* Projects: one after another down the page. Each starts with a full-width rule and a big
-   number, with generous space on both sides, so it's obvious where one ends and the next begins. */
-.project-list { list-style: none; margin: 0; padding: 0; }
+/* Projects: one after another down the page. Each starts with a full-width rule and its title,
+   with generous space on both sides, so it's obvious where one ends and the next begins. */
+.project-list { list-style: none; margin: 40px 0 0; padding: 0; }
 .project {
     border-top: 1px solid var(--muted);
     padding: 28px 0 72px;
 }
 .project-list > li:last-child .project { padding-bottom: 24px; }
-.project-head { display: flex; align-items: baseline; gap: clamp(14px, 3vw, 28px); margin-bottom: 28px; }
-.project-num {
-    flex: none; min-width: 2ch;
-    font: 500 clamp(2.5rem, 7vw, 4rem)/1 "Source Serif 4", Georgia, serif;
-    color: var(--accent); font-variant-numeric: lining-nums tabular-nums;
-}
+.project-head { margin-bottom: 28px; }
 .project h2 {
     margin: 0; font-size: clamp(1.6rem, 4vw, 2.25rem); line-height: 1.15;
     font-weight: 500; letter-spacing: -0.015em;
-}
-.project-meta {
-    margin: 6px 0 0; color: var(--muted);
-    font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 .project-media { margin: 0 0 28px; }
 .project-media img, .project-media .placeholder {
