@@ -1,0 +1,353 @@
+"""End-to-end checks of the hero contour background in Chromium and Firefox."""
+import io
+import json
+
+import numpy as np
+import pytest
+from PIL import Image
+
+from conftest import REPO
+
+MANIFEST = json.loads((REPO / "topo" / "manifest.json").read_text(encoding="utf-8"))
+SLUGS = [h["slug"] for h in MANIFEST]
+WITH_PHOTO = next(h["slug"] for h in MANIFEST if h.get("photo"))
+DESKTOP = {"width": 1440, "height": 860}
+MOBILE = {"width": 375, "height": 740}
+
+
+_open_contexts = []
+
+
+@pytest.fixture(autouse=True)
+def _close_contexts():
+    """Close every browser context a test opened, so idle pages (with their pulse
+    animations) don't keep running in the background and skew later timings."""
+    yield
+    while _open_contexts:
+        try:
+            _open_contexts.pop().close()
+        except Exception:
+            pass
+
+
+def other(slug):
+    return next(s for s in SLUGS if s != slug)
+
+
+def new_page(browser, *, show=WITH_PHOTO, errors=None, **ctx_kw):
+    """A fresh browser session whose first map will be `show` (the script never repeats
+    the last-shown hike, so we mark the other one as last, once per session)."""
+    ctx = browser.new_context(**({"viewport": DESKTOP} | ctx_kw))
+    _open_contexts.append(ctx)
+    ctx.add_init_script(f"""try {{
+        if (!sessionStorage.getItem('test:init')) {{
+            localStorage.setItem('topo:last', {json.dumps(other(show))});
+            sessionStorage.setItem('test:init', '1');
+        }} }} catch (e) {{}}""")
+    page = ctx.new_page()
+    if errors is not None:
+        page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+        page.on("pageerror", lambda e: errors.append(str(e)))
+    return page
+
+
+def state(page):
+    return page.evaluate("""() => ({
+        slug: localStorage.getItem('topo:last'),
+        cls: document.querySelector('.topo').className,
+        paths: document.querySelectorAll('.topo svg path').length,
+        tag: document.querySelector('.topo-tag').hidden ? null : document.querySelector('.topo-tag-text').textContent,
+        marker: !document.querySelector('.topo-marker').hidden,
+        card: !document.querySelector('.topo-card').hidden,
+        expanded: document.querySelector('.topo-marker').getAttribute('aria-expanded'),
+    })""")
+
+
+def drawn_fraction(page):
+    """Average stroke-dashoffset progress of all paths: 0 = nothing drawn, 1 = fully drawn."""
+    return page.evaluate("""() => {
+        const ps = [...document.querySelectorAll('.topo svg path')];
+        if (!ps.length) return 0;
+        return ps.reduce((a, p) => a + (1 - parseFloat(getComputedStyle(p).strokeDashoffset || 0)), 0) / ps.length;
+    }""")
+
+
+def card_on_screen(page, vp):
+    r = page.evaluate("(() => { const r = document.querySelector('.topo-card').getBoundingClientRect();"
+                      " return [r.left, r.top, r.right, r.bottom]; })()")
+    return r[0] >= 0 and r[1] >= 0 and r[2] <= vp["width"] and r[3] <= vp["height"], r
+
+
+# --------------------------------------------------------------------------- draw-in / fade / motion
+
+def test_first_load_draws_in(browser, base_url, shots):
+    errors = []
+    page = new_page(browser, errors=errors)
+    page.goto(base_url)
+    # name and tagline are there straight away, before any map is loaded
+    assert page.locator("h1").inner_text() == "Jasper Zhang"
+    assert page.locator(".hero > p").is_visible()
+    page.wait_for_selector(".topo.is-drawing svg path", state="attached")
+    page.wait_for_timeout(650)
+    mid = drawn_fraction(page)
+    page.screenshot(path=shots / f"{browser.name}-1-draw-in-midway.png")
+    page.wait_for_timeout(2200)
+    done = drawn_fraction(page)
+    page.screenshot(path=shots / f"{browser.name}-2-draw-in-finished.png")
+    s = state(page)
+    assert 0.05 < mid < 0.95, f"midway drawn fraction {mid:.2f}"
+    assert done > 0.99, f"finished drawn fraction {done:.2f}"
+    assert s["slug"] == WITH_PHOTO and s["paths"] > 0 and "elev." in s["tag"]
+    assert errors == []
+
+
+def test_reload_in_same_session_fades(browser, base_url, shots):
+    page = new_page(browser)
+    page.goto(base_url)
+    page.wait_for_selector(".topo.is-drawing svg")
+    page.reload()
+    page.wait_for_selector(".topo svg")
+    s = state(page)
+    assert "is-fading" in s["cls"] and "is-drawing" not in s["cls"]
+    assert s["slug"] == other(WITH_PHOTO)                      # never the same hike twice in a row
+    page.wait_for_timeout(500)
+    assert drawn_fraction(page) > 0.99
+    page.screenshot(path=shots / f"{browser.name}-3-reload-fade.png")
+
+
+def test_reduced_motion_is_static(browser, base_url, shots):
+    page = new_page(browser, reduced_motion="reduce")
+    page.goto(base_url)
+    page.wait_for_selector(".topo svg path", state="attached")
+    page.wait_for_timeout(100)
+    s = state(page)
+    anim = page.evaluate("getComputedStyle(document.querySelector('.topo svg path')).animationName")
+    pulse = page.evaluate("getComputedStyle(document.querySelector('.topo-marker'), '::after').animationName")
+    assert s["cls"] == "topo" and anim == "none" and pulse == "none"
+    assert drawn_fraction(page) > 0.99                         # fully there immediately
+    page.screenshot(path=shots / f"{browser.name}-4-reduced-motion.png")
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_color_scheme(browser, base_url, shots, scheme):
+    """The site is dark-only for now: the hero must look right whatever the OS prefers."""
+    page = new_page(browser, color_scheme=scheme, reduced_motion="reduce")
+    page.goto(base_url)
+    page.wait_for_selector(".topo svg path", state="attached")
+    bg = page.evaluate("getComputedStyle(document.body).backgroundColor")
+    line = page.evaluate("getComputedStyle(document.querySelector('.topo')).color")
+    assert bg == "rgb(27, 58, 40)" and line == "rgb(243, 239, 226)"
+    page.screenshot(path=shots / f"{browser.name}-5-os-{scheme}-mode.png")
+
+
+# --------------------------------------------------------------------------- another hike
+
+def test_another_hike_swaps_without_reload(browser, base_url, shots):
+    page = new_page(browser)
+    page.goto(base_url)
+    page.wait_for_selector(".topo.is-drawing svg")
+    page.evaluate("window.__sameDocument = true")
+    before = state(page)
+    page.click(".topo-another")
+    page.wait_for_function(f"localStorage.getItem('topo:last') === {json.dumps(other(WITH_PHOTO))}")
+    page.wait_for_timeout(200)
+    after = state(page)
+    assert page.evaluate("window.__sameDocument") is True       # no navigation happened
+    assert after["slug"] != before["slug"] and "is-drawing" in after["cls"]
+    assert after["tag"] != before["tag"]
+    page.wait_for_timeout(2200)
+    page.screenshot(path=shots / f"{browser.name}-6-another-hike.png")
+
+
+# --------------------------------------------------------------------------- photo marker
+
+def test_marker_mouse(browser, base_url, shots):
+    page = new_page(browser)
+    page.goto(base_url)
+    page.wait_for_selector(".topo-marker:not([hidden])")
+    page.wait_for_timeout(2300)                                 # let the draw-in finish for the screenshot
+    page.hover(".topo-marker")
+    page.wait_for_function("!document.querySelector('.topo-card').hidden")
+    page.wait_for_function("document.querySelector('.topo-card img').complete")
+    s = state(page)
+    assert s["card"] and s["expanded"] == "true"
+    assert page.get_attribute(".topo-marker", "aria-label") == "Photo taken at Garibaldi Lake"
+    ok, r = card_on_screen(page, DESKTOP)
+    assert ok, r
+    page.screenshot(path=shots / f"{browser.name}-7-marker-card-desktop.png")
+    page.click(".topo-marker")                                  # click doesn't close a hover-opened card
+    assert state(page)["card"]
+    page.mouse.move(40, 800)                                    # move away → closes
+    page.wait_for_timeout(400)
+    assert not state(page)["card"]
+
+
+def test_marker_keyboard(browser, base_url):
+    page = new_page(browser)
+    page.goto(base_url)
+    page.wait_for_selector(".topo-marker:not([hidden])")
+    page.focus(".topo-another")
+    page.keyboard.press("Shift+Tab")                            # marker comes right before the button
+    assert page.evaluate("document.activeElement.className") == "topo-marker"
+    page.wait_for_timeout(100)
+    assert state(page)["card"]                                  # focus opens it
+    page.keyboard.press("Escape")
+    assert not state(page)["card"]
+    assert page.evaluate("document.activeElement.className") == "topo-marker"
+    page.keyboard.press("Enter")
+    assert state(page)["card"]                                  # Enter toggles it back open
+    page.keyboard.press("Tab")                                  # tabbing away closes it
+    page.wait_for_timeout(50)
+    assert not state(page)["card"]
+
+
+@pytest.mark.parametrize("vp", [MOBILE, {"width": 768, "height": 1024}, {"width": 1920, "height": 1080}],
+                         ids=lambda v: f"{v['width']}x{v['height']}")
+def test_marker_touch(browser, base_url, shots, vp):
+    kw = {"viewport": vp, "has_touch": True}
+    if browser.name == "chromium":
+        kw["is_mobile"] = vp["width"] < 700                     # Firefox doesn't support is_mobile
+    page = new_page(browser, **kw)
+    page.goto(base_url)
+    page.wait_for_selector(".topo-marker:not([hidden])")
+    if vp is MOBILE:
+        page.wait_for_timeout(2300)                             # let the draw-in finish for the screenshot
+    page.tap(".topo-marker")
+    page.wait_for_function("!document.querySelector('.topo-card').hidden")
+    page.wait_for_function("document.querySelector('.topo-card img').complete")
+    ok, r = card_on_screen(page, vp)
+    assert ok, f"card off screen at {vp}: {r}"
+    if vp is MOBILE:
+        page.screenshot(path=shots / f"{browser.name}-8-marker-card-375px.png")
+    page.touchscreen.tap(6, vp["height"] - 120)                 # tap outside → closes
+    page.wait_for_timeout(100)
+    assert not state(page)["card"]
+
+
+def test_mobile_375(browser, base_url, shots):
+    page = new_page(browser, viewport=MOBILE, reduced_motion="reduce")
+    page.goto(base_url)
+    page.wait_for_selector(".topo svg path", state="attached")
+    s = state(page)
+    assert s["marker"] and s["tag"]
+    overflow = page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth")
+    assert not overflow, "page scrolls sideways at 375px"
+    page.screenshot(path=shots / f"{browser.name}-9-mobile-375px.png")
+
+
+# --------------------------------------------------------------------------- readability
+
+def _lum(rgb):
+    c = np.asarray(rgb, float) / 255
+    c = np.where(c <= 0.03928, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+    return 0.2126 * c[..., 0] + 0.7152 * c[..., 1] + 0.0722 * c[..., 2]
+
+
+def _contrast(a, b):
+    hi, lo = max(a, b), min(a, b)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+@pytest.mark.parametrize("vp", [DESKTOP, MOBILE, {"width": 768, "height": 1024}, {"width": 2560, "height": 1300}],
+                         ids=lambda v: f"{v['width']}x{v['height']}")
+@pytest.mark.parametrize("slug", SLUGS)
+def test_text_readable_over_background(browser, base_url, vp, slug):
+    """Hide the text, then find the brightest background pixel behind each text block
+    and check the text colour's contrast against it (WCAG AAA is 7:1)."""
+    page = new_page(browser, show=slug, viewport=vp, reduced_motion="reduce")
+    page.goto(base_url)
+    page.wait_for_selector(".topo svg path", state="attached")
+    page.wait_for_timeout(100)
+    for sel, colour in (("h1", "#f3efe2"), (".hero > p", "#bccfbd")):
+        box = page.locator(sel).bounding_box()
+        page.add_style_tag(content=f"{sel} {{ color: transparent !important; }}")
+        png = page.screenshot(clip={"x": max(0, box["x"] - 8), "y": max(0, box["y"] - 8),
+                                    "width": box["width"] + 16, "height": box["height"] + 16})
+        bg = np.asarray(Image.open(io.BytesIO(png)).convert("RGB"))
+        brightest = float(_lum(bg).max())
+        text = float(_lum(np.array([int(colour[i:i + 2], 16) for i in (1, 3, 5)])))
+        ratio = _contrast(text, brightest)
+        assert ratio >= 7, f"{sel} on {slug} at {vp}: worst-case contrast {ratio:.1f}:1"
+
+
+# --------------------------------------------------------------------------- failure modes
+
+@pytest.mark.parametrize("what", ["manifest", "svg"])
+def test_fails_quietly(browser, base_url, what):
+    errors = []
+    page = new_page(browser, errors=errors)
+    pattern = "**/topo/manifest.json" if what == "manifest" else "**/topo/*.svg"
+    page.route(pattern, lambda route: route.fulfill(status=404, body="not found"))
+    page.goto(base_url)
+    page.wait_for_timeout(800)
+    s = state(page)
+    assert s["paths"] == 0 and s["tag"] is None and not s["marker"]
+    assert page.locator("h1").is_visible()
+    # only the browser's own network log line for the 404 may appear, nothing from our script
+    assert all("404" in e or "Failed to load" in e for e in errors), errors
+
+
+def test_storage_unavailable(browser, base_url):
+    errors = []
+    ctx = browser.new_context(viewport=DESKTOP)
+    _open_contexts.append(ctx)
+    ctx.add_init_script("""
+        for (const k of ['localStorage', 'sessionStorage']) {
+            Object.defineProperty(window, k, { get() { throw new DOMException('denied', 'SecurityError'); } });
+        }""")
+    page = ctx.new_page()
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(base_url)
+    page.wait_for_selector(".topo.is-drawing svg path", state="attached")
+    assert errors == []
+
+
+# --------------------------------------------------------------------------- performance
+
+FRAME_LOGGER = """
+window.__frames = []; window.__longtasks = [];
+(function tick(t) { window.__frames.push(t); requestAnimationFrame(tick); })(performance.now());
+try {
+    new PerformanceObserver(function (l) {
+        l.getEntries().forEach(function (e) { window.__longtasks.push([e.startTime, e.duration]); });
+    }).observe({ type: "longtask", buffered: true });
+} catch (e) {}
+"""
+BUSY = "(() => { const t = performance.now(); let x = 0; for (let i = 0; i < 2e7; i++) x += i % 7; return performance.now() - t; })()"
+
+
+def _measure_draw(browser, base_url, slug, rate):
+    page = new_page(browser, show=slug)
+    page.add_init_script(FRAME_LOGGER)
+    cdp = page.context.new_cdp_session(page)
+    cdp.send("Emulation.setCPUThrottlingRate", {"rate": rate})
+    page.goto(base_url)
+    page.wait_for_selector(".topo.is-drawing svg path", state="attached")
+    start = page.evaluate("performance.now()")
+    page.wait_for_timeout(2400)                       # the whole draw-in (~1.8 s) plus margin
+    frames = page.evaluate(f"window.__frames.filter(t => t >= {start} && t <= {start} + 2000)")
+    long_in_draw = page.evaluate(f"window.__longtasks.filter(([s, d]) => s + d > {start} && s < {start} + 2000)"
+                                 ".map(([s, d]) => Math.round(d))")
+    long_before = page.evaluate(f"window.__longtasks.filter(([s, d]) => s + d <= {start}).map(([s, d]) => Math.round(d))")
+    busy = page.evaluate(BUSY)                        # proves the throttle is really applied
+    d = np.diff(frames)
+    return {"frames": len(frames), "p50": float(np.percentile(d, 50)), "p95": float(np.percentile(d, 95)),
+            "max": float(d.max()), "long": int((d > 50).sum()), "lt_draw": long_in_draw,
+            "lt_load": long_before, "busy": busy}
+
+
+@pytest.mark.parametrize("slug", SLUGS)
+def test_draw_in_under_4x_cpu_throttle(browser, base_url, shots, slug):
+    if browser.name != "chromium":
+        pytest.skip("CPU throttling is a Chromium DevTools feature")
+    base = _measure_draw(browser, base_url, slug, 1)
+    slow = _measure_draw(browser, base_url, slug, 4)
+    line = lambda n, r: (f"{n}: {r['frames']} frames in 2 s · median {r['p50']:.1f} ms · p95 {r['p95']:.1f} ms · "
+                         f"worst {r['max']:.1f} ms · long tasks during draw {r['lt_draw'] or 'none'} · "
+                         f"before draw (page load) {r['lt_load'] or 'none'} · busy-loop {r['busy']:.0f} ms")
+    paths = next(h for h in MANIFEST if h["slug"] == slug)
+    with open(shots / "perf-cpu-throttle.txt", "a", encoding="utf-8") as f:
+        f.write(f"{slug} ({paths['svg']})\n  {line('1x', base)}\n  {line('4x', slow)}\n")
+    assert slow["busy"] > 2.5 * base["busy"], "CPU throttle didn't take effect"
+    # smooth: 95% of frames at >= 30 fps, no hitch over 100 ms, no long task during the draw itself
+    assert slow["p95"] <= 34 and slow["max"] <= 100 and not slow["lt_draw"], line("4x", slow)

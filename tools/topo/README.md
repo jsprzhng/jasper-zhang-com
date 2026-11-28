@@ -62,3 +62,24 @@ Over budget, the build raises the simplify tolerance, then the interval, and rep
   the spot in Google Maps and click the numbers to copy them.
 - **"marker is outside the map area"**: fix the marker, or widen the map with `span_km` / `padding_km`.
 - **Downloads**: tiles cache in `.cache/dem/` (delete it to re-download). Nothing needs an API key.
+
+## Replacing the sample hikes
+
+`garibaldi-lake` (with a placeholder photo) and `joffre-lakes` are samples. To swap in your own:
+add your hikes (above), then delete the samples' files: `hikes/<slug>.yaml`, `topo/<slug>.svg`,
+`topo/<slug>.webp`, and `hikes/photos/garibaldi-lake-sample.jpg`. Then run `build` to refresh
+the manifest. Keep at least two hikes so the "↻ another hike" button shows.
+
+## Tests
+
+```sh
+.venv\Scripts\python -m playwright install chromium firefox   # once; installs to .cache/ms-playwright
+.venv\Scripts\python -m pytest                                 # everything (about 1 minute)
+.venv\Scripts\python -m pytest tools/topo/tests                # just the build tool (offline, fast)
+```
+
+The browser tests (`tests/`) run the home page in Chromium and Firefox. They check the draw-in,
+the reload fade, reduced motion, the "another hike" button, the photo marker with mouse, keyboard
+and touch, text contrast over the map, quiet failure, and 4× CPU throttling (Chromium only).
+`tests/test_terrain.py` compares each SVG with an independent hillshade. Screenshots and timings
+go to `test-screenshots/`, which is git-ignored.

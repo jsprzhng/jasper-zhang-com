@@ -93,11 +93,11 @@ main { flex: 1; padding-top: var(--nav-h); }
     pointer-events: none;
     color: var(--fg);
     /* Fade the lines out behind the name + tagline (middle left). */
-    -webkit-mask-image: radial-gradient(ellipse 60% 58% at 16% 50%, transparent 30%, #000 92%);
-            mask-image: radial-gradient(ellipse 60% 58% at 16% 50%, transparent 30%, #000 92%);
+    -webkit-mask-image: radial-gradient(ellipse 64% 62% at 18% 53%, transparent 42%, #000 96%);
+            mask-image: radial-gradient(ellipse 64% 62% at 18% 53%, transparent 42%, #000 96%);
 }
-@media (max-width: 700px) {
-    /* On phones the text spans the width, so clear a horizontal band instead. */
+@media (max-width: 700px), (max-aspect-ratio: 1/1) {
+    /* On phones and portrait tablets the text spans the width, so clear a horizontal band instead. */
     .topo {
         -webkit-mask-image: linear-gradient(to bottom, #000 14%, transparent 34%, transparent 66%, #000 86%);
                 mask-image: linear-gradient(to bottom, #000 14%, transparent 34%, transparent 66%, #000 86%);
