@@ -15,12 +15,7 @@ body {
     margin: 0;
     min-height: 100vh;
     display: flex; flex-direction: column;
-    /* soft pools of lighter and darker green give the solid colour some depth */
-    background:
-        radial-gradient(ellipse 80% 60% at 15% 10%, #2a5a3b 0%, transparent 60%),
-        radial-gradient(ellipse 70% 60% at 90% 100%, #12291c 0%, transparent 65%),
-        var(--bg);
-    background-attachment: fixed;
+    background: var(--bg);
     color: var(--fg);
     font: 17px/1.6 "Source Serif 4", "Iowan Old Style", Charter, Georgia, serif;
     font-optical-sizing: auto;
