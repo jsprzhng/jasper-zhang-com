@@ -17,7 +17,7 @@ A fixed menu bar sits at the top of every page. "JZ" on the left links home, and
 
 - Plain HTML and CSS, with no framework, build step, or dependencies
 - One shared stylesheet (`styles.css`) and a one-line script (`main.js`) that keeps the footer year current
-- Responsive layout and automatic light/dark themes via `prefers-color-scheme`
+- Responsive layout with a light pastel-green theme
 - Typeset in [Source Serif 4](https://fonts.google.com/specimen/Source+Serif+4), loaded from Google Fonts
 
 ## Project structure
@@ -51,7 +51,7 @@ python -m http.server 8000
 | Projects   | the `<article class="card">` entries in `projects.html`; copy one to add another       |
 | Photos     | the `<figure>` entries in `photography.html`; put images in `images/`                  |
 | Contacts   | the list in `contact.html`                                                            |
-| Colors     | the CSS variables in `:root` (light) and the `prefers-color-scheme: dark` block (dark) |
+| Colors     | the CSS variables in `:root` at the top of `styles.css`                               |
 
 The résumé link points to `resume.pdf`. Add that file to the repo root so the link works.
 

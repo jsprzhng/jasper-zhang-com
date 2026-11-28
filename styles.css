@@ -1,21 +1,13 @@
+/* Light only: a soft pastel forest green with near-black text. */
 :root {
-    --bg: #fafaf9;
-    --fg: #1c1917;
-    --muted: #57534e;
-    --border: #e7e5e4;
-    --card: #ffffff;
-    --accent: #2563eb;
+    color-scheme: light;
+    --bg: #dce9dc;      /* pastel forest green */
+    --fg: #111a14;      /* near-black */
+    --muted: #3b4f41;   /* dark green-grey, still high contrast on --bg */
+    --border: #bfd3c0;
+    --card: #edf4ec;
+    --accent: #2c6440;  /* deep forest green for links */
     --nav-h: 60px;
-}
-@media (prefers-color-scheme: dark) {
-    :root {
-        --bg: #0c0a09;
-        --fg: #f5f5f4;
-        --muted: #a8a29e;
-        --border: #292524;
-        --card: #1c1917;
-        --accent: #60a5fa;
-    }
 }
 * { box-sizing: border-box; }
 html, body { min-height: 100%; }
@@ -68,8 +60,8 @@ main { flex: 1; padding-top: var(--nav-h); }
 .hero {
     min-height: calc(100vh - var(--nav-h));
     min-height: calc(100svh - var(--nav-h));
-    display: flex; flex-direction: column; justify-content: center; align-items: center;
-    text-align: center; padding: 48px 24px;
+    display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+    text-align: left; padding: 48px clamp(24px, 7vw, 112px);
 }
 .hero h1 {
     margin: 0;
@@ -79,7 +71,7 @@ main { flex: 1; padding-top: var(--nav-h); }
 .hero p {
     margin: clamp(16px, 2.5vw, 28px) 0 0; max-width: 32ch;
     font-size: clamp(1.1rem, 2.6vw, 1.75rem);
-    line-height: 1.35; letter-spacing: 0; font-weight: 400; font-style: italic;
+    line-height: 1.35; letter-spacing: 0; font-weight: 400;
     color: var(--muted);
 }
 
