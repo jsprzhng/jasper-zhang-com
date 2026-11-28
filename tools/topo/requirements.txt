@@ -1,16 +1,10 @@
-# Runtime dependencies for the topo build tool.
-#
-# This machine runs Windows Smart App Control, which blocks the unsigned GDAL /
-# PROJ DLLs bundled in the rasterio and pyproj wheels. So instead of those two:
-#   - GeoTIFF reading uses tifffile + imagecodecs (both load fine), and
-#   - UTM reprojection uses a small numpy transverse-Mercator implementation
-#     (tools/topo/utm.py), checked against published reference values in tests.
+# Runtime dependencies for the topo build tool (pip wheels only, no system GDAL needed).
 numpy>=2.0
 scipy>=1.13
-tifffile>=2024.8
-imagecodecs>=2024.6
-contourpy>=1.3
-shapely>=2.0
+rasterio>=1.4       # reads/merges/reprojects elevation GeoTIFFs (bundles GDAL)
+pyproj>=3.6         # lat/lon <-> UTM
+contourpy>=1.3      # contour tracing (matplotlib's engine, without matplotlib)
+shapely>=2.0        # simplify + clip contour lines
 gpxpy>=1.6
 pyyaml>=6.0
-Pillow>=11.0
+Pillow>=11.0        # photo EXIF GPS + WebP
