@@ -17,7 +17,7 @@ A fixed menu bar sits at the top of every page. "JZ" on the left links home, and
 
 - Plain HTML and CSS, with no framework, build step, or dependencies
 - One shared stylesheet (`styles.css`) and a one-line script (`main.js`) that keeps the footer year current
-- Responsive layout with a light pastel-green theme
+- Responsive layout with a deep forest-green theme
 - Typeset in [Source Serif 4](https://fonts.google.com/specimen/Source+Serif+4), loaded from Google Fonts
 
 ## Project structure

@@ -1,12 +1,12 @@
-/* Light only: a soft pastel forest green with near-black text. */
+/* A single theme: deep, lush forest green with warm cream text. */
 :root {
-    color-scheme: light;
-    --bg: #dce9dc;      /* pastel forest green */
-    --fg: #111a14;      /* near-black */
-    --muted: #3b4f41;   /* dark green-grey, still high contrast on --bg */
-    --border: #bfd3c0;
-    --card: #edf4ec;
-    --accent: #2c6440;  /* deep forest green for links */
+    color-scheme: dark;
+    --bg: #1b3a28;      /* deep forest green */
+    --fg: #f3efe2;      /* warm cream */
+    --muted: #bccfbd;   /* soft sage, still high contrast on --bg */
+    --border: #2d5a3e;
+    --card: #224631;
+    --accent: #b8e0a2;  /* fresh leaf green for links */
     --nav-h: 60px;
 }
 * { box-sizing: border-box; }
@@ -15,7 +15,12 @@ body {
     margin: 0;
     min-height: 100vh;
     display: flex; flex-direction: column;
-    background: var(--bg);
+    /* soft pools of lighter and darker green give the solid colour some depth */
+    background:
+        radial-gradient(ellipse 80% 60% at 15% 10%, #2a5a3b 0%, transparent 60%),
+        radial-gradient(ellipse 70% 60% at 90% 100%, #12291c 0%, transparent 65%),
+        var(--bg);
+    background-attachment: fixed;
     color: var(--fg);
     font: 17px/1.6 "Source Serif 4", "Iowan Old Style", Charter, Georgia, serif;
     font-optical-sizing: auto;
@@ -94,7 +99,7 @@ main { flex: 1; padding-top: var(--nav-h); }
     border-radius: 12px; padding: 22px;
     transition: border-color .2s, translate .2s, box-shadow .2s;
 }
-.card:hover { border-color: var(--accent); translate: 0 -3px; box-shadow: 0 10px 24px -12px rgb(0 0 0 / .25); }
+.card:hover { border-color: var(--accent); translate: 0 -3px; box-shadow: 0 10px 24px -12px rgb(0 0 0 / .5); }
 .card h2 { margin: 0 0 6px; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.005em; }
 .card p { margin: 0 0 14px; color: var(--muted); }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; list-style: none; }
