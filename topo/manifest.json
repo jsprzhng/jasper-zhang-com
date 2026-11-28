@@ -7,5 +7,13 @@
     "elev": "1,250–2,200 m",
     "interval_m": 25,
     "photo": "topo/garibaldi-lake.webp"
+  },
+  {
+    "slug": "joffre-lakes",
+    "name": "Joffre Lakes",
+    "svg": "topo/joffre-lakes.svg",
+    "coords": "50.34°N 122.48°W",
+    "elev": "1,050–2,700 m",
+    "interval_m": 50
   }
 ]

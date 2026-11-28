@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="topo-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" data-hash="197a9321b041ed0d" data-slug="garibaldi-lake" data-name="Garibaldi Lake" data-lat="49.93300" data-lon="-123.03000" data-elev-min="1234" data-elev-max="2189" data-interval="25" data-paths="129" data-width-m="8000" data-height-m="4500" data-crs="EPSG:32610" data-marker-lat="49.93120" data-marker-lon="-123.02510">
+<svg xmlns="http://www.w3.org/2000/svg" class="topo-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" data-hash="a9fcf0e6ab6d780a" data-slug="garibaldi-lake" data-name="Garibaldi Lake" data-lat="49.93300" data-lon="-123.03000" data-elev-min="1234" data-elev-max="2189" data-interval="25" data-paths="129" data-width-m="8000" data-height-m="4500" data-crs="EPSG:32610" data-marker-lat="49.94000" data-marker-lon="-123.00000">
 <style>.topo-svg path{vector-effect:non-scaling-stroke}</style>
 <g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">
 <path class="index" data-elev="1250" pathLength="1" d="M0 199.6l.6-.8 2.7-10-.4-5-2.1-5-.8-.8"/>
@@ -137,5 +137,5 @@
 <text x="911.2" y="112.1" transform="rotate(-4.2 911.2 112.1)">1625</text>
 <text x="805.9" y="683" transform="rotate(-5.9 805.9 683)">1750</text>
 </g>
-<g class="photo-marker" data-photo="topo/garibaldi-lake.webp" transform="translate(870.3 490.1)"><circle r="6"/></g>
+<g class="photo-marker" data-photo="topo/garibaldi-lake.webp" transform="translate(1230.6 294.4)"><circle r="6"/></g>
 </svg>

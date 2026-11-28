@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap">
     <link rel="stylesheet" href="styles.css">
     <script src="main.js" defer></script>
+    <script src="hero-topo.js" defer></script>
 </head>
 <body>
     <header class="nav">
@@ -24,9 +25,22 @@
     </header>
 
     <main>
-        <section class="hero">
+        <section class="hero" data-topo-manifest="topo/manifest.json">
+            <!-- Contour background: filled in by hero-topo.js; the hero works fine without it. -->
+            <div class="topo" aria-hidden="true"></div>
             <h1>Jasper Zhang</h1>
             <p>Mechanical Engineering Student at the University of Waterloo</p>
+            <div class="topo-ui">
+                <button class="topo-marker" type="button" aria-expanded="false" aria-controls="topo-card" hidden></button>
+                <figure class="topo-card" id="topo-card" hidden>
+                    <img alt="" width="320" height="240" decoding="async">
+                    <figcaption></figcaption>
+                </figure>
+                <div class="topo-tag" hidden>
+                    <span class="topo-tag-text"></span>
+                    <button class="topo-another" type="button">↻ another hike</button>
+                </div>
+            </div>
         </section>
     </main>
 

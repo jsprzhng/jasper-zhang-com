@@ -8,6 +8,15 @@
     --card: #224631;
     --accent: #b8e0a2;  /* fresh leaf green for links */
     --nav-h: 60px;
+
+    /* Hero contour background: tune these. Roughly 8% minor-line opacity suits a light
+       background and 12% a dark one; this site is dark, so 12%. Index lines ≈ 1.5×. */
+    --topo-minor-opacity: 0.12;
+    --topo-index-opacity: 0.18;
+    --topo-minor-width: 1px;
+    --topo-index-width: 1.4px;
+    --topo-label-opacity: 0.32;
+    --topo-marker: var(--accent);
 }
 * { box-sizing: border-box; }
 html, body { min-height: 100%; }
@@ -73,6 +82,103 @@ main { flex: 1; padding-top: var(--nav-h); }
     font-size: clamp(1.1rem, 2.6vw, 1.75rem);
     line-height: 1.35; letter-spacing: 0; font-weight: 400;
     color: var(--muted);
+}
+
+/* ---------- Hero contour background ---------- */
+.hero { position: relative; overflow: hidden; isolation: isolate; }
+.hero > h1, .hero > p { position: relative; z-index: 1; }
+
+.topo {
+    position: absolute; inset: 0; z-index: 0;
+    pointer-events: none;
+    color: var(--fg);
+    /* Fade the lines out behind the name + tagline (middle left). */
+    -webkit-mask-image: radial-gradient(ellipse 60% 58% at 16% 50%, transparent 30%, #000 92%);
+            mask-image: radial-gradient(ellipse 60% 58% at 16% 50%, transparent 30%, #000 92%);
+}
+@media (max-width: 700px) {
+    /* On phones the text spans the width, so clear a horizontal band instead. */
+    .topo {
+        -webkit-mask-image: linear-gradient(to bottom, #000 14%, transparent 34%, transparent 66%, #000 86%);
+                mask-image: linear-gradient(to bottom, #000 14%, transparent 34%, transparent 66%, #000 86%);
+    }
+}
+.topo svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.topo path.minor { stroke-opacity: var(--topo-minor-opacity); stroke-width: var(--topo-minor-width); }
+.topo path.index { stroke-opacity: var(--topo-index-opacity); stroke-width: var(--topo-index-width); }
+.topo .elev-labels { fill-opacity: var(--topo-label-opacity); }
+.topo .photo-marker { visibility: hidden; } /* measured by JS, replaced by the real <button> below */
+
+/* First visit in a session: contours draw in, lowest elevation first (delays set in JS). */
+.topo.is-drawing path {
+    stroke-dasharray: 1; stroke-dashoffset: 1;
+    animation: topo-draw .9s cubic-bezier(.3, .6, .3, 1) var(--d, 0s) forwards;
+}
+.topo.is-drawing .elev-labels { opacity: 0; animation: topo-fade .5s ease 1.3s forwards; }
+/* Later visits: just fade in. */
+.topo.is-fading svg { animation: topo-fade .3s ease both; }
+@keyframes topo-draw { to { stroke-dashoffset: 0; } }
+@keyframes topo-fade { from { opacity: 0; } to { opacity: 1; } }
+
+.topo-ui { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.topo-ui > * { pointer-events: auto; }
+
+/* Coordinate tag, bottom right */
+.topo-tag {
+    position: absolute; right: clamp(16px, 4vw, 40px); bottom: 18px;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end;
+    max-width: calc(100% - 32px);
+    font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--muted);
+}
+.topo-tag.is-delayed { opacity: 0; animation: topo-fade .5s ease 1.8s forwards; }
+.topo-tag[hidden], .topo-marker[hidden], .topo-card[hidden] { display: none; }
+.topo-another {
+    font: inherit; color: var(--fg); cursor: pointer;
+    background: color-mix(in srgb, var(--bg) 70%, transparent);
+    border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px;
+    transition: border-color .15s, background .15s;
+}
+.topo-another:hover { border-color: var(--accent); }
+.topo-another:focus-visible, .topo-marker:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 700px) {
+    .topo-tag { left: 16px; right: 16px; justify-content: flex-start; font-size: 11px; }
+}
+
+/* Photo marker: a real button placed over the SVG marker position by JS */
+.topo-marker {
+    position: absolute; left: 0; top: 0;
+    width: 28px; height: 28px; margin: -14px 0 0 -14px;      /* centred on its point, 28px touch target */
+    padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer;
+}
+.topo-marker::before, .topo-marker::after {
+    content: ""; position: absolute; inset: 8px; border-radius: 50%;
+}
+.topo-marker::before { background: var(--topo-marker); box-shadow: 0 0 0 2px var(--bg); }
+.topo-marker::after { border: 1.5px solid var(--topo-marker); animation: topo-pulse 2.4s ease-out infinite; }
+@keyframes topo-pulse {
+    from { transform: scale(1); opacity: .8; }
+    to   { transform: scale(2.6); opacity: 0; }
+}
+
+.topo-card {
+    position: absolute; left: 0; top: 0; margin: 0;
+    width: min(260px, calc(100vw - 32px));
+    padding: 8px; border-radius: 12px;
+    background: var(--card); border: 1px solid var(--border);
+    box-shadow: 0 14px 32px -12px rgb(0 0 0 / .6);
+}
+.topo-card img {
+    display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover;
+    border-radius: 7px; background: var(--border);
+}
+.topo-card figcaption { margin: 6px 2px 0; font-size: 14px; color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) {
+    .topo.is-drawing path, .topo.is-drawing .elev-labels, .topo.is-fading svg, .topo-tag.is-delayed {
+        animation: none; stroke-dasharray: none; stroke-dashoffset: 0; opacity: 1;
+    }
+    .topo-marker::after { animation: none; opacity: 0; }
 }
 
 /* ---------- Inner pages ---------- */
