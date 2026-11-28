@@ -422,7 +422,12 @@ def test_draw_in_starts_empty_and_finishes_complete(pw, base_url, engine, channe
         page = ctx.new_page()
         page.goto(base_url)
         page.wait_for_selector(".topo.is-drawing svg path", state="attached")
+        # freeze the draw-in at t = 0 for the "nothing visible yet" check (a screenshot can take
+        # longer than the first frames), then let it run
+        draw = "document.getAnimations().filter(a => a.animationName === 'topo-draw')"
+        page.evaluate(f"{draw}.forEach(a => {{ a.pause(); a.currentTime = 0; }})")
         _, start = _ink(page.screenshot(), bg)
+        page.evaluate(f"{draw}.forEach(a => a.play())")
         page.wait_for_timeout(2400)
         done, _ = _ink(page.screenshot(), bg)
         assert start / total < 0.10, f"{start / total:.0%} of the lines were visible before the draw-in started"
