@@ -63,12 +63,12 @@ Over budget, the build raises the simplify tolerance, then the interval, and rep
 - **"marker is outside the map area"**: fix the marker, or widen the map with `span_km` / `padding_km`.
 - **Downloads**: tiles cache in `.cache/dem/` (delete it to re-download). Nothing needs an API key.
 
-## Replacing the sample hikes
+## Removing a hike
 
-`garibaldi-lake` (with a placeholder photo) and `joffre-lakes` are samples. To swap in your own:
-add your hikes (above), then delete the samples' files: `hikes/<slug>.yaml`, `topo/<slug>.svg`,
-`topo/<slug>.webp`, and `hikes/photos/garibaldi-lake-sample.jpg`. Then run `build` to refresh
-the manifest. Keep at least two hikes so the "↻ another hike" button shows.
+Set `in_rotation: false` in its `hikes/<slug>.yaml` to hide it but keep it, then run `build`.
+To delete it for good, remove `hikes/<slug>.yaml`, its photo, `topo/<slug>.svg` and
+`topo/<slug>.webp`, then run `build` to refresh the manifest. Keep at least two hikes in
+rotation so the "↻ another hike" button shows.
 
 ## Tests
 
@@ -78,7 +78,8 @@ the manifest. Keep at least two hikes so the "↻ another hike" button shows.
 .venv\Scripts\python -m pytest tools/topo/tests                # just the build tool (offline, fast)
 ```
 
-The browser tests (`tests/`) run the home page in Chromium and Firefox. They check the draw-in,
+The browser tests (`tests/`) run the home page in Chromium and Firefox, using two frozen
+sample hikes in `tests/fixtures/topo/` so they don't depend on your real hikes. They check the draw-in,
 the reload fade, reduced motion, the "another hike" button, the photo marker with mouse, keyboard
 and touch, text contrast over the map, quiet failure, and 4× CPU throttling (Chromium only).
 `tests/test_terrain.py` compares each SVG with an independent hillshade. Screenshots and timings

@@ -30,7 +30,8 @@ The tool is documented in `tools/topo/README.md`, and every config option is in
 - **Photo** (optional): if it isn't already in `hikes/photos/`, copy it there and reference
   it as `photos/<file>`. If I give a marker position, add `marker: { lat, lon }`.
 - Only add other options (`interval_m`, `smoothing`, `source: nrcan`, …) if I asked for them.
-  Keep the file short, like `hikes/garibaldi-lake.yaml`.
+  Keep the file short: a name, one location, the photo and marker, and only the options
+  that were asked for.
 
 Don't ask about anything else. Use the defaults.
 

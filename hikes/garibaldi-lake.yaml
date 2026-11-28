@@ -1,4 +1,0 @@
-name: Garibaldi Lake
-center: { lat: 49.9330, lon: -123.0300 }
-span_km: 8
-photo: photos/garibaldi-lake-sample.jpg   # placeholder with GPS EXIF; swap in your own photo

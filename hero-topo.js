@@ -93,17 +93,63 @@
         if (!markerPoint) { fitView(); return; }
         marker.setAttribute("aria-label", "Photo taken at " + hike.name);
         cardImg.alt = "Photo taken at " + hike.name;
-        cardImg.removeAttribute("src");                       // load only when first opened
+        cardImg.removeAttribute("src");                       // set when the card first opens
         cardImg.dataset.src = hike.photo;
         cardCap.textContent = hike.name;
+        preloadPhoto(hike.photo);
         placeMarker();
     }
 
+    // The card takes the photo's own shape (tall, wide or square) so the whole image shows.
+    // Fetch it quietly once the map is up, so its size is known before anyone hovers.
+    var photo = { url: null, w: 4, h: 3, ready: false };
+    function preloadPhoto(url) {
+        photo = { url: url, w: 4, h: 3, ready: false };
+        setTimeout(function () {
+            if (photo.url !== url) return;
+            var im = new Image();
+            im.decoding = "async";
+            if ("fetchPriority" in im) im.fetchPriority = "low";
+            im.onload = function () {
+                if (photo.url !== url || !im.naturalWidth) return;
+                photo.w = im.naturalWidth; photo.h = im.naturalHeight; photo.ready = true;
+                if (!card.hidden) layoutCard();
+            };
+            im.src = url;
+        }, 1200);
+    }
+
+    // How big can the card's image be inside a w x h box, keeping the photo's own shape?
+    // `cap` is the caption's height (it wraps on narrow cards, so callers re-measure it).
+    function fitIn(w, h, cap) {
+        var chrome = 18;                                          // 8px padding each side + borders
+        if (cap == null) cap = cardCap.offsetHeight + 6;          // caption + its top margin
+        var aw = Math.min(440, w - chrome), ah = Math.min(440, h - chrome - cap);
+        if (aw <= 0 || ah <= 0) return null;
+        var s = Math.min(aw / photo.w, ah / photo.h);
+        if (photo.ready) s = Math.min(s, 1);                      // never enlarge past the photo's own pixels
+        var iw = Math.round(photo.w * s), ih = Math.round(photo.h * s);
+        return { iw: iw, ih: ih, cw: iw + chrome, ch: ih + chrome + cap };
+    }
+
+    function captionHeightAt(cardWidth) {
+        card.style.width = cardWidth + "px";
+        return cardCap.offsetHeight + 6;
+    }
+
     function textRect() {
-        var a = hero.querySelector("h1").getBoundingClientRect();
-        var b = hero.querySelector(".hero > p").getBoundingClientRect();
-        return { left: Math.min(a.left, b.left), top: Math.min(a.top, b.top),
-                 right: Math.max(a.right, b.right), bottom: Math.max(a.bottom, b.bottom) };
+        // Measure the glyphs themselves (a Range), not the element boxes: with line-height 1
+        // the big serif's ascenders and descenders overhang the h1's box.
+        var u = null;
+        [hero.querySelector("h1"), hero.querySelector(".hero > p")].forEach(function (el) {
+            var r = document.createRange();
+            r.selectNodeContents(el);
+            var b = r.getBoundingClientRect(), e = el.getBoundingClientRect();
+            var l = Math.min(b.left, e.left), t = Math.min(b.top, e.top), rt = Math.max(b.right, e.left), bt = Math.max(b.bottom, e.bottom);
+            u = u ? { left: Math.min(u.left, l), top: Math.min(u.top, t), right: Math.max(u.right, rt), bottom: Math.max(u.bottom, bt) }
+                  : { left: l, top: t, right: rt, bottom: bt };
+        });
+        return u;
     }
 
     // 'slice' crops the map to the hero's shape around its centre. When that would crop the
@@ -148,29 +194,78 @@
         var dpr = window.devicePixelRatio || 1;
         var px = function (v) { return Math.round(v * dpr) / dpr; };
         marker.style.transform = "translate(" + px(x - h.left) + "px," + px(y - h.top) + "px)";
-        if (!card.hidden) placeCard();
+        if (!card.hidden) layoutCard();
     }
 
-    function placeCard() {
-        var h = hero.getBoundingClientRect();
-        var m = marker.getBoundingClientRect();
-        var cw = card.offsetWidth, ch = card.offsetHeight, gap = 12, edge = 12;
-        var vw = document.documentElement.clientWidth;
-        // prefer right of the marker, else left; vertically centred, then clamped on screen
-        var x = m.right + gap;
-        if (x + cw > Math.min(vw, h.right) - edge) x = m.left - gap - cw;
-        x = Math.max(h.left + edge, Math.min(x, Math.min(vw, h.right) - edge - cw));
-        var y = m.top + m.height / 2 - ch / 2;
-        y = Math.max(h.top + edge, Math.min(y, h.bottom - edge - ch));
+    // Lay the card out where it covers neither the name + tagline nor the marker: the clear
+    // space right of, above or below the text, split around the marker. Whichever space shows
+    // the photo biggest wins. Only if none can show it at a usable size does the card fall back
+    // to overlapping the text (never the marker).
+    function layoutCard() {
+        var h = hero.getBoundingClientRect(), t = textRect(), m = marker.getBoundingClientRect();
+        var E = 12, P = 12, G = 10, MIN = 110;
+        var R = Math.min(h.right, document.documentElement.clientWidth) - E;
+        var hero_ = { l: h.left + E, t: h.top + E, r: R, b: h.bottom - E };
+        var clear = [
+            { l: t.right + P, t: hero_.t, r: R, b: hero_.b },                 // right of the text
+            { l: hero_.l, t: hero_.t, r: R, b: t.top - P },                   // above it
+            { l: hero_.l, t: t.bottom + P, r: R, b: hero_.b }                 // below it
+        ];
+        function aroundMarker(rg) {                                         // pieces of rg that avoid the marker
+            var out = [];
+            var hitsMarker = rg.l < m.right + G && rg.r > m.left - G && rg.t < m.bottom + G && rg.b > m.top - G;
+            if (!hitsMarker) return [rg];
+            out.push({ l: Math.max(rg.l, m.right + G), t: rg.t, r: rg.r, b: rg.b });   // right of marker
+            out.push({ l: rg.l, t: rg.t, r: Math.min(rg.r, m.left - G), b: rg.b });    // left of marker
+            out.push({ l: rg.l, t: Math.max(rg.t, m.bottom + G), r: rg.r, b: rg.b });  // below marker
+            out.push({ l: rg.l, t: rg.t, r: rg.r, b: Math.min(rg.b, m.top - G) });     // above marker
+            return out;
+        }
+        function pick(regions, minSide) {
+            var best = null;
+            regions.forEach(function (big) {
+                aroundMarker(big).forEach(function (rg) {
+                    if (rg.r - rg.l < 60 || rg.b - rg.t < 60) return;
+                    var f = fitIn(rg.r - rg.l, rg.b - rg.t);
+                    if (f && Math.min(f.iw, f.ih) >= minSide && (!best || f.iw * f.ih > best.f.iw * best.f.ih)) best = { rg: rg, f: f };
+                });
+            });
+            return best;
+        }
+        var best = pick(clear, MIN) || pick([hero_], 0);
+        if (!best) return;
+        var rg = best.rg, f = best.f;
+        // the caption may wrap at this width: re-measure it and refit until the size settles
+        for (var k = 0; k < 3; k++) {
+            var f2 = fitIn(rg.r - rg.l, rg.b - rg.t, captionHeightAt(f.cw));
+            if (!f2 || (f2.iw === f.iw && f2.ih === f.ih)) break;
+            f = f2;
+        }
+        cardImg.style.width = f.iw + "px";
+        cardImg.style.height = f.ih + "px";
+        card.style.width = f.cw + "px";
+        var cw = f.cw, ch = card.offsetHeight || f.ch;
+        // as close to the marker as the space allows
+        var x = Math.max(rg.l, Math.min(m.left + m.width / 2 - cw / 2, rg.r - cw));
+        var y = Math.max(rg.t, Math.min(m.top + m.height / 2 - ch / 2, rg.b - ch));
         card.style.transform = "translate(" + Math.round(x - h.left) + "px," + Math.round(y - h.top) + "px)";
     }
 
     function showCard() {
         if (!card.hidden) return;
-        if (cardImg.dataset.src && !cardImg.getAttribute("src")) cardImg.src = cardImg.dataset.src;
+        if (cardImg.dataset.src && !cardImg.getAttribute("src")) {
+            cardImg.src = cardImg.dataset.src;
+            if (!photo.ready) {                                   // opened before the preload finished
+                cardImg.onload = function () {
+                    if (!cardImg.naturalWidth || cardImg.getAttribute("src") !== photo.url) return;
+                    photo.w = cardImg.naturalWidth; photo.h = cardImg.naturalHeight; photo.ready = true;
+                    if (!card.hidden) layoutCard();
+                };
+            }
+        }
         card.hidden = false;
         marker.setAttribute("aria-expanded", "true");
-        placeCard();
+        layoutCard();
     }
 
     function hideCard() {
@@ -211,8 +306,18 @@
         show(pick(current && current.slug), "draw").catch(function () { /* keep the current map */ });
     });
 
-    if (window.ResizeObserver) new ResizeObserver(placeMarker).observe(hero);
-    else window.addEventListener("resize", placeMarker);
+    // Re-place the marker when the hero OR the text changes size. The text also changes when
+    // the web font finishes loading (the fallback serif is wider), which used to leave the
+    // marker hidden as "under the text" on short screens like phones held sideways.
+    if (window.ResizeObserver) {
+        var ro = new ResizeObserver(placeMarker);
+        ro.observe(hero);
+        ro.observe(hero.querySelector("h1"));
+        ro.observe(hero.querySelector(".hero > p"));
+    } else {
+        window.addEventListener("resize", placeMarker);
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeMarker);
 
     // ---- start
     fetch(hero.getAttribute("data-topo-manifest")).then(function (r) {

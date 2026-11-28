@@ -169,15 +169,24 @@ main { flex: 1; padding-top: var(--nav-h); }
     to   { transform: scale(2.6); opacity: 0; }
 }
 
+/* Stacking inside the hero overlay: the open card covers the marker and the coordinate tag. */
+.topo-tag { z-index: 1; }
+.topo-marker { z-index: 2; }
+.topo-card { z-index: 3; }
+
+/* Photo card: hero-topo.js sizes it to the photo's own shape (tall, wide or square) so the
+   whole image shows, never more than 440px or the space the hero has. */
 .topo-card {
     position: absolute; left: 0; top: 0; margin: 0;
-    width: min(260px, calc(100vw - 32px));
+    width: min(260px, calc(100vw - 32px));      /* fallback until the script sizes it */
     padding: 8px; border-radius: 12px;
     background: var(--card); border: 1px solid var(--border);
     box-shadow: 0 14px 32px -12px rgb(0 0 0 / .6);
+    animation: topo-card-in .18s ease-out;
 }
+@keyframes topo-card-in { from { opacity: 0; scale: .96; } }
 .topo-card img {
-    display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover;
+    display: block; width: 100%; height: auto; object-fit: contain;
     border-radius: 7px; background: var(--border);
 }
 .topo-card figcaption { margin: 6px 2px 0; font-size: 14px; color: var(--muted); }
@@ -187,6 +196,7 @@ main { flex: 1; padding-top: var(--nav-h); }
         animation: none; stroke-dasharray: none; stroke-dashoffset: 0; opacity: 1;
     }
     .topo-marker::after { animation: none; opacity: 0; }
+    .topo-card { animation: none; }
 }
 
 /* ---------- Inner pages ---------- */

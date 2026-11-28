@@ -113,9 +113,14 @@ def test_terrain_matches_reference(hike, shots):
     zi[:margin], zi[-margin:], zi[:, :margin], zi[:, -margin:] = -1e9, -1e9, -1e9, -1e9  # ignore edges
     r, c = np.unravel_index(np.argmax(zi), zi.shape)
     peak = np.array([(c + .5) / nx * W, (r + .5) / ny * H])
+    zpeak = float(zi[r, c])
     paths = parse_paths(svg)
-    top = sorted({e for e, _, _ in paths})[-3:]                       # the three highest levels
-    pts = np.vstack([p for e, _, ps in paths if e in top for p in ps])
+    # the contours just below the reference peak's own elevation must ring it (the map's
+    # highest contours may belong to taller summits at the edge, which the reference skips)
+    iv = float(meta["interval"])
+    near = [p for e, _, ps in paths if zpeak - 3 * iv <= e <= zpeak for p in ps]
+    assert near, f"no SVG contours within {3 * iv:g} m below the reference peak ({zpeak:.0f} m)"
+    pts = np.vstack(near)
     miss_m = np.hypot(*(pts - peak).T).min() * wm / W
     assert miss_m < 250, f"reference peak is {miss_m:.0f} m from the SVG's top contours"
 
@@ -130,5 +135,5 @@ def test_terrain_matches_reference(hike, shots):
                    width=2 if cls == "index" else 1)
     d.ellipse([peak[0] * s - 6, peak[1] * s - 6, peak[0] * s + 6, peak[1] * s + 6], outline=(40, 120, 255), width=3)
     d.text((8, 8), f"{hike['name']}: Copernicus hillshade (independent) + SVG contours (red). "
-                   f"Blue ring: reference peak, {miss_m:.0f} m from SVG top contours", fill=(0, 0, 0))
+                   f"Blue ring: reference peak, {miss_m:.0f} m from SVG contours at its elevation", fill=(0, 0, 0))
     img.save(shots / f"terrain-{hike['slug']}.png")

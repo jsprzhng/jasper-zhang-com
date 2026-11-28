@@ -8,7 +8,26 @@ from PIL import Image
 
 from conftest import REPO
 
-MANIFEST = json.loads((REPO / "topo" / "manifest.json").read_text(encoding="utf-8"))
+# The tests run against two frozen hikes in tests/fixtures/topo/ (served in place of the site's
+# topo/ folder), so they don't change when real hikes are added to or removed from the rotation.
+FIXTURES = REPO / "tests" / "fixtures" / "topo"
+MANIFEST = json.loads((FIXTURES / "manifest.json").read_text(encoding="utf-8"))
+_TYPES = {".json": "application/json", ".svg": "image/svg+xml", ".webp": "image/webp"}
+
+
+def _serve_fixture(route):
+    name = route.request.url.split("?")[0].rsplit("/", 1)[-1]
+    f = FIXTURES / name
+    if f.is_file():
+        route.fulfill(status=200, content_type=_TYPES.get(f.suffix, "application/octet-stream"), body=f.read_bytes())
+    else:
+        route.fulfill(status=404, body="not found")
+
+
+def pin_manifest(ctx):
+    ctx.route("**/topo/*", _serve_fixture)
+
+
 SLUGS = [h["slug"] for h in MANIFEST]
 WITH_PHOTO = next(h["slug"] for h in MANIFEST if h.get("photo"))
 DESKTOP = {"width": 1440, "height": 860}
@@ -39,6 +58,7 @@ def new_page(browser, *, show=WITH_PHOTO, errors=None, **ctx_kw):
     the last-shown hike, so we mark the other one as last, once per session)."""
     ctx = browser.new_context(**({"viewport": DESKTOP} | ctx_kw))
     _open_contexts.append(ctx)
+    pin_manifest(ctx)
     ctx.add_init_script(f"""try {{
         if (!sessionStorage.getItem('test:init')) {{
             localStorage.setItem('topo:last', {json.dumps(other(show))});
@@ -291,6 +311,7 @@ def test_storage_unavailable(browser, base_url):
     errors = []
     ctx = browser.new_context(viewport=DESKTOP)
     _open_contexts.append(ctx)
+    pin_manifest(ctx)
     ctx.add_init_script("""
         for (const k of ['localStorage', 'sessionStorage']) {
             Object.defineProperty(window, k, { get() { throw new DOMException('denied', 'SecurityError'); } });
@@ -378,6 +399,7 @@ def test_draw_in_starts_empty_and_finishes_complete(pw, base_url, engine, channe
     try:
         static_ctx = b.new_context(viewport=vp, reduced_motion="reduce")
         _open_contexts.append(static_ctx)
+        pin_manifest(static_ctx)
         page = static_ctx.new_page()
         page.goto(base_url)
         page.wait_for_selector(".topo svg path", state="attached")
@@ -390,6 +412,7 @@ def test_draw_in_starts_empty_and_finishes_complete(pw, base_url, engine, channe
 
         ctx = b.new_context(viewport=vp)
         _open_contexts.append(ctx)
+        pin_manifest(ctx)
         ctx.add_init_script(f"""try {{ localStorage.setItem('topo:last', {json.dumps(other(slug))}); }} catch (e) {{}}
             document.addEventListener('DOMContentLoaded', () => {{
                 const s = document.createElement('style'); s.textContent = {json.dumps(ONLY_LINES)};
@@ -405,3 +428,42 @@ def test_draw_in_starts_empty_and_finishes_complete(pw, base_url, engine, channe
         assert differing < 0.002, f"finished draw-in differs from the static map in {differing:.2%} of pixels"
     finally:
         b.close()
+
+
+# --------------------------------------------------------------------------- photo card layout
+
+CARD_LAYOUT = """() => {
+  const R = e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; };
+  const hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+  const glyphs = s => { const r = document.createRange(); r.selectNodeContents(document.querySelector(s)); return R(r); };
+  const card = document.querySelector('.topo-card'), img = card.querySelector('img'), c = R(card);
+  const t = R(document.querySelector('.topo-tag'));
+  let tagOnTop = false;                                   // where card and tag overlap, the card must win
+  for (let x = Math.max(c[0] + 12, t[0]); x < Math.min(c[2] - 12, t[2]); x += 6)
+    for (let y = Math.max(c[1], t[1]); y < Math.min(c[3] - 2, t[3]); y += 3) {
+      const e = document.elementFromPoint(x, y); if (e && e.closest('.topo-tag')) tagOnTop = true; }
+  return { rect: c, shape: (img.clientWidth / img.clientHeight) / (img.naturalWidth / img.naturalHeight),
+           coversText: hit(c, glyphs('h1')) || hit(c, glyphs('.hero > p')),
+           coversMarker: hit(c, R(document.querySelector('.topo-marker'))), tagOnTop };
+}"""
+
+
+@pytest.mark.parametrize("vp", [DESKTOP, MOBILE, {"width": 768, "height": 1024}, {"width": 2560, "height": 1300},
+                                {"width": 844, "height": 390}], ids=lambda v: f"{v['width']}x{v['height']}")
+def test_photo_card_shows_whole_photo_clear_of_text_and_marker(browser, base_url, shots, vp):
+    touch = vp["width"] < 1000
+    page = new_page(browser, viewport=vp, reduced_motion="reduce", has_touch=touch)
+    page.goto(base_url)
+    page.wait_for_selector(".topo-marker:not([hidden])")
+    page.wait_for_timeout(1600)                                   # the photo preloads after ~1.2 s
+    b = page.locator(".topo-marker").bounding_box()
+    x, y = b["x"] + b["width"] / 2, b["y"] + b["height"] / 2
+    (page.touchscreen.tap if touch else page.mouse.move)(x, y)
+    page.wait_for_function("!document.querySelector('.topo-card').hidden && document.querySelector('.topo-card img').complete")
+    page.wait_for_timeout(100)
+    k = page.evaluate(CARD_LAYOUT)
+    assert abs(k["shape"] - 1) < 0.02, "the card crops the photo"
+    assert k["rect"][0] >= 0 and k["rect"][1] >= 0 and k["rect"][2] <= vp["width"] and k["rect"][3] <= vp["height"], k["rect"]
+    assert not k["coversText"], "the card covers the name or tagline"
+    assert not k["coversMarker"], "the card covers the marker"
+    assert not k["tagOnTop"], "the coordinate tag is drawn over the card"

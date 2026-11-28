@@ -1,12 +1,12 @@
 [
   {
-    "slug": "garibaldi-lake",
-    "name": "Garibaldi Lake",
-    "svg": "topo/garibaldi-lake.svg",
-    "coords": "49.93°N 123.03°W",
-    "elev": "1,250–2,200 m",
-    "interval_m": 25,
-    "photo": "topo/garibaldi-lake.webp"
+    "slug": "glacier-national-park",
+    "name": "Glacier National Park",
+    "svg": "topo/glacier-national-park.svg",
+    "coords": "51.24°N 117.60°W",
+    "elev": "900–2,850 m",
+    "interval_m": 50,
+    "photo": "topo/glacier-national-park.webp"
   },
   {
     "slug": "grasslands-national-park",
@@ -16,13 +16,5 @@
     "elev": "750–900 m",
     "interval_m": 5,
     "photo": "topo/grasslands-national-park.webp"
-  },
-  {
-    "slug": "joffre-lakes",
-    "name": "Joffre Lakes",
-    "svg": "topo/joffre-lakes.svg",
-    "coords": "50.34°N 122.48°W",
-    "elev": "1,050–2,700 m",
-    "interval_m": 50
   }
 ]
