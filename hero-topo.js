@@ -108,16 +108,21 @@
 
     // 'slice' crops the map to the hero's shape around its centre. When that would crop the
     // photo marker away (e.g. a tall phone screen), shift the crop just enough to keep it in view.
+    // Also publishes --topo-px (SVG units per CSS pixel) so line widths stay constant on screen
+    // without vector-effect: non-scaling-stroke, which breaks pathLength dashes in Chrome
+    // (the draw-in stopped part-way whenever the map was drawn larger than its viewBox).
     function fitView() {
         var svg = layer.querySelector("svg");
         if (!svg) return;
         if (!svg.dataset.vb) svg.dataset.vb = svg.getAttribute("viewBox");
         var vb = svg.dataset.vb.split(/[\s,]+/).map(Number), W = vb[2], H = vb[3];
+        var cw = layer.clientWidth, ch = layer.clientHeight;
+        if (!cw || !ch) return;
+        var s = Math.max(cw / W, ch / H), vw = cw / s, vh = ch / s;
+        layer.style.setProperty("--topo-px", (1 / s).toFixed(4));
         var g = markerPoint && markerPoint.getAttribute("transform");
         var m = g && /translate\(\s*([-\d.]+)[\s,]+([-\d.]+)/.exec(g);
-        var cw = layer.clientWidth, ch = layer.clientHeight;
-        if (!m || !cw || !ch) { svg.setAttribute("viewBox", svg.dataset.vb); return; }
-        var s = Math.max(cw / W, ch / H), vw = cw / s, vh = ch / s;
+        if (!m) { svg.setAttribute("viewBox", svg.dataset.vb); return; }
         var x0 = (W - vw) / 2, y0 = (H - vh) / 2, mx = +m[1], my = +m[2];
         var mxm = vw * 0.12, mym = vh * 0.15;
         if (mx < x0 + mxm) x0 = mx - mxm;

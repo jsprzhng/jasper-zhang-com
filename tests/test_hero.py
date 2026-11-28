@@ -351,3 +351,57 @@ def test_draw_in_under_4x_cpu_throttle(browser, base_url, shots, slug):
     assert slow["busy"] > 2.5 * base["busy"], "CPU throttle didn't take effect"
     # smooth: 95% of frames at >= 30 fps, no hitch over 100 ms, no long task during the draw itself
     assert slow["p95"] <= 34 and slow["max"] <= 100 and not slow["lt_draw"], line("4x", slow)
+
+
+# --------------------------------------------------------------------------- draw-in completeness
+
+ONLY_LINES = ".topo-ui, header, h1, .hero > p, footer, .elev-labels { visibility: hidden !important; }"
+ENGINES = [("chromium", None), ("firefox", None), ("chromium", "chrome"), ("chromium", "msedge")]
+
+
+def _ink(png, bg):
+    a = np.asarray(Image.open(io.BytesIO(png)).convert("L"), float)
+    return a, int((np.abs(a - bg) > 6).sum())
+
+
+@pytest.mark.parametrize("vp", [{"width": 2560, "height": 1300}, DESKTOP, MOBILE],
+                         ids=lambda v: f"{v['width']}x{v['height']}")
+@pytest.mark.parametrize("engine, channel", ENGINES, ids=lambda v: v or "bundled")
+def test_draw_in_starts_empty_and_finishes_complete(pw, base_url, engine, channel, vp):
+    """Regression: with pathLength + vector-effect:non-scaling-stroke, Chrome 158 sized the
+    dashes in screen pixels, so whenever the map was drawn larger than its viewBox the lines
+    started part-drawn and never finished. Compare against the static (reduced-motion) map."""
+    try:
+        b = getattr(pw, engine).launch(**({"channel": channel} if channel else {}))
+    except Exception as e:
+        pytest.skip(f"{channel or engine} not installed: {e}")
+    try:
+        static_ctx = b.new_context(viewport=vp, reduced_motion="reduce")
+        _open_contexts.append(static_ctx)
+        page = static_ctx.new_page()
+        page.goto(base_url)
+        page.wait_for_selector(".topo svg path", state="attached")
+        page.add_style_tag(content=ONLY_LINES)
+        page.wait_for_timeout(200)
+        png = page.screenshot()
+        bg = float(np.median(np.asarray(Image.open(io.BytesIO(png)).convert("L"))))
+        static, total = _ink(png, bg)
+        slug = page.evaluate("localStorage.getItem('topo:last')")
+
+        ctx = b.new_context(viewport=vp)
+        _open_contexts.append(ctx)
+        ctx.add_init_script(f"""try {{ localStorage.setItem('topo:last', {json.dumps(other(slug))}); }} catch (e) {{}}
+            document.addEventListener('DOMContentLoaded', () => {{
+                const s = document.createElement('style'); s.textContent = {json.dumps(ONLY_LINES)};
+                document.head.appendChild(s); }});""")
+        page = ctx.new_page()
+        page.goto(base_url)
+        page.wait_for_selector(".topo.is-drawing svg path", state="attached")
+        _, start = _ink(page.screenshot(), bg)
+        page.wait_for_timeout(2400)
+        done, _ = _ink(page.screenshot(), bg)
+        assert start / total < 0.10, f"{start / total:.0%} of the lines were visible before the draw-in started"
+        differing = float((np.abs(done - static) > 6).mean())
+        assert differing < 0.002, f"finished draw-in differs from the static map in {differing:.2%} of pixels"
+    finally:
+        b.close()

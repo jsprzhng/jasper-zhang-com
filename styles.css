@@ -104,8 +104,12 @@ main { flex: 1; padding-top: var(--nav-h); }
     }
 }
 .topo svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.topo path.minor { stroke-opacity: var(--topo-minor-opacity); stroke-width: var(--topo-minor-width); }
-.topo path.index { stroke-opacity: var(--topo-index-opacity); stroke-width: var(--topo-index-width); }
+/* Widths are scaled by --topo-px (SVG units per screen pixel, set by hero-topo.js) instead of
+   using vector-effect: non-scaling-stroke, which breaks the pathLength draw-in in Chrome.
+   The extra .topo-svg beats the SVG's own embedded <style>. */
+.topo .topo-svg path { vector-effect: none; }
+.topo path.minor { stroke-opacity: var(--topo-minor-opacity); stroke-width: calc(var(--topo-minor-width) * var(--topo-px, 1)); }
+.topo path.index { stroke-opacity: var(--topo-index-opacity); stroke-width: calc(var(--topo-index-width) * var(--topo-px, 1)); }
 .topo .elev-labels { fill-opacity: var(--topo-label-opacity); }
 .topo .photo-marker { visibility: hidden; } /* measured by JS, replaced by the real <button> below */
 
