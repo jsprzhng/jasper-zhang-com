@@ -144,7 +144,10 @@
         var offscreen = x < h.left + 16 || x > h.right - 16 || y < h.top + 16 || y > h.bottom - 56;
         var underText = x > t.left - pad && x < t.right + pad && y > t.top - pad && y < t.bottom + pad;
         marker.hidden = offscreen || underText;
-        marker.style.transform = "translate(" + (x - h.left) + "px," + (y - h.top) + "px)";
+        // snap to whole device pixels so the pulse ring isn't resampled between pixels
+        var dpr = window.devicePixelRatio || 1;
+        var px = function (v) { return Math.round(v * dpr) / dpr; };
+        marker.style.transform = "translate(" + px(x - h.left) + "px," + px(y - h.top) + "px)";
         if (!card.hidden) placeCard();
     }
 

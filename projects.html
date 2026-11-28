@@ -27,23 +27,74 @@
         <h1>Projects</h1>
         <p class="lede">Things I've designed, built, and tested.</p>
 
-        <div class="grid">
-            <article class="card">
-                <h2>Project One</h2>
-                <p>A short description of what this project does and the problem it solves.</p>
-                <ul class="tags"><li>SolidWorks</li><li>CAD</li></ul>
-            </article>
-            <article class="card">
-                <h2>Project Two</h2>
-                <p>A short description of what this project does and the problem it solves.</p>
-                <ul class="tags"><li>Prototyping</li><li>3D Printing</li></ul>
-            </article>
-            <article class="card">
-                <h2>Project Three</h2>
-                <p>A short description of what this project does and the problem it solves.</p>
-                <ul class="tags"><li>MATLAB</li><li>Analysis</li></ul>
-            </article>
-        </div>
+        <ol class="project-list">
+            <li>
+                <article class="project" id="project-one" aria-labelledby="project-one-title">
+                    <header class="project-head">
+                        <span class="project-num" aria-hidden="true">01</span>
+                        <div>
+                            <h2 id="project-one-title">Project One</h2>
+                            <p class="project-meta">2026 · Personal project · SolidWorks, CAD</p>
+                        </div>
+                    </header>
+                    <figure class="project-media"><div class="placeholder">Project photo coming soon</div></figure>
+                    <div class="project-body">
+                        <p>A short description of what this project does and the problem it solves.</p>
+                        <p>A second paragraph for the design process: constraints, the options you considered, and why you chose the one you built.</p>
+                        <h3>Highlights</h3>
+                        <ul>
+                        <li>What you designed or built</li>
+                        <li>A result, measurement or test outcome</li>
+                        <li>What you'd do differently next time</li>
+                        </ul>
+                    </div>
+                </article>
+            </li>
+            <li>
+                <article class="project" id="project-two" aria-labelledby="project-two-title">
+                    <header class="project-head">
+                        <span class="project-num" aria-hidden="true">02</span>
+                        <div>
+                            <h2 id="project-two-title">Project Two</h2>
+                            <p class="project-meta">2025 · Design team · Prototyping, 3D printing</p>
+                        </div>
+                    </header>
+                    <figure class="project-media"><div class="placeholder">Project photo coming soon</div></figure>
+                    <div class="project-body">
+                        <p>A short description of what this project does and the problem it solves.</p>
+                        <p>A second paragraph for how it was made and tested, and what changed between prototypes.</p>
+                        <h3>Highlights</h3>
+                        <ul>
+                        <li>Your role on the team</li>
+                        <li>A key engineering decision</li>
+                        <li>The outcome</li>
+                        </ul>
+                    </div>
+                </article>
+            </li>
+            <li>
+                <article class="project" id="project-three" aria-labelledby="project-three-title">
+                    <header class="project-head">
+                        <span class="project-num" aria-hidden="true">03</span>
+                        <div>
+                            <h2 id="project-three-title">Project Three</h2>
+                            <p class="project-meta">2025 · Course project · MATLAB, analysis</p>
+                        </div>
+                    </header>
+                    <figure class="project-media"><div class="placeholder">Project photo coming soon</div></figure>
+                    <div class="project-body">
+                        <p>A short description of what this project does and the problem it solves.</p>
+                        <p>A second paragraph for the method and what the analysis showed.</p>
+                        <h3>Highlights</h3>
+                        <ul>
+                        <li>The question you set out to answer</li>
+                        <li>How you modelled or measured it</li>
+                        <li>What you found</li>
+                        </ul>
+                    </div>
+                </article>
+            </li>
+        </ol>
     </main>
 
     <footer>
