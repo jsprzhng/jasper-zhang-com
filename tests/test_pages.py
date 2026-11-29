@@ -31,7 +31,7 @@ def test_photography_page_lists_every_gallery(browser, base_url):
     try:
         cards = page.evaluate("""[...document.querySelectorAll('.gallery-card')].map(a => ({
             href: a.getAttribute('href'), title: a.querySelector('.gallery-card-title').textContent.trim() }))""")
-        assert sorted(c["href"] for c in cards) == GALLERIES and len(cards) == 5
+        assert sorted(c["href"] for c in cards) == GALLERIES
         page.evaluate("document.querySelectorAll('img').forEach(i => i.loading = 'eager')")
         page.wait_for_function("[...document.images].every(i => i.complete)")
         assert _images_loaded(page)

@@ -1,0 +1,8 @@
+name: Brunswick Mountain
+# Framed so the marker sits ~48% across and ~78% down (bottom middle), below the hero text and
+# apart from the other hikes' markers. 9 km is mostly the mountains, with a strip of Howe Sound.
+center: { lat: 49.49974, lon: -123.19696 }
+span_km: 9
+photo: "photos/Brunswick Mountain.jpg"
+marker: { lat: 49.48692550602931, lon: -123.19945060660332 }
+gallery: gallery-brunswick-mountain.html           # the photo card's caption links here

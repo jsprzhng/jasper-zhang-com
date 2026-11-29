@@ -1,10 +1,20 @@
 [
   {
+    "slug": "brunswick-mountain",
+    "name": "Brunswick Mountain",
+    "svg": "topo/brunswick-mountain.svg",
+    "coords": "49.50°N 123.20°W",
+    "elev": "1,760 m",
+    "interval_m": 50,
+    "photo": "topo/brunswick-mountain.webp",
+    "gallery": "gallery-brunswick-mountain.html"
+  },
+  {
     "slug": "crown-mountain",
     "name": "Crown Mountain",
     "svg": "topo/crown-mountain.svg",
     "coords": "49.40°N 123.06°W",
-    "elev": "100–1,500 m",
+    "elev": "1,460 m",
     "interval_m": 50,
     "photo": "topo/crown-mountain.webp",
     "gallery": "gallery-crown-mountain.html"
@@ -14,7 +24,7 @@
     "name": "Dinosaur Provincial Park",
     "svg": "topo/dinosaur-provincial-park.svg",
     "coords": "50.74°N 111.51°W",
-    "elev": "650–750 m",
+    "elev": "660 m",
     "interval_m": 5,
     "photo": "topo/dinosaur-provincial-park.webp",
     "gallery": "gallery-dinosaur-provincial-park.html"
@@ -24,7 +34,7 @@
     "name": "Glacier National Park",
     "svg": "topo/glacier-national-park.svg",
     "coords": "51.24°N 117.60°W",
-    "elev": "900–2,850 m",
+    "elev": "1,160 m",
     "interval_m": 50,
     "photo": "topo/glacier-national-park.webp",
     "gallery": "gallery-glacier-national-park.html"
@@ -34,7 +44,7 @@
     "name": "Grasslands National Park",
     "svg": "topo/grasslands-national-park.svg",
     "coords": "49.21°N 107.61°W",
-    "elev": "750–900 m",
+    "elev": "830 m",
     "interval_m": 5,
     "photo": "topo/grasslands-national-park.webp",
     "gallery": "gallery-grasslands-national-park.html"
