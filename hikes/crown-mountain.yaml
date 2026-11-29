@@ -1,0 +1,11 @@
+name: Crown Mountain
+# Framed so the marker sits ~25% across and ~22% down (upper left): above the hero text, and
+# apart from the other hikes' markers (top centre, upper right, lower right).
+# 10 km takes in Crown, Grouse and the Capilano and Lynn valleys.
+center: { lat: 49.39566, lon: -123.05749 }
+span_km: 10
+photo: "photos/Crown Mountain.jpg"
+marker: { lat: 49.4099069671422, lon: -123.09200310534227 }
+gallery: gallery-crown-mountain.html           # the photo card's caption links here
+interval_m: 50       # ~1,400 m of relief, so 50 m keeps the steep slopes readable
+smoothing: 1.4       # smoother lines on the steep, rugged slopes

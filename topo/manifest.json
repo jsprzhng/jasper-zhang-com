@@ -1,5 +1,15 @@
 [
   {
+    "slug": "crown-mountain",
+    "name": "Crown Mountain",
+    "svg": "topo/crown-mountain.svg",
+    "coords": "49.40°N 123.06°W",
+    "elev": "100–1,500 m",
+    "interval_m": 50,
+    "photo": "topo/crown-mountain.webp",
+    "gallery": "gallery-crown-mountain.html"
+  },
+  {
     "slug": "dinosaur-provincial-park",
     "name": "Dinosaur Provincial Park",
     "svg": "topo/dinosaur-provincial-park.svg",
