@@ -31,7 +31,7 @@ def test_photography_page_lists_every_gallery(browser, base_url):
     try:
         cards = page.evaluate("""[...document.querySelectorAll('.gallery-card')].map(a => ({
             href: a.getAttribute('href'), title: a.querySelector('.gallery-card-title').textContent.trim() }))""")
-        assert sorted(c["href"] for c in cards) == GALLERIES and len(cards) == 4
+        assert sorted(c["href"] for c in cards) == GALLERIES and len(cards) == 5
         page.evaluate("document.querySelectorAll('img').forEach(i => i.loading = 'eager')")
         page.wait_for_function("[...document.images].every(i => i.complete)")
         assert _images_loaded(page)
@@ -84,3 +84,72 @@ def test_hero_galleries_exist():
     for h in json.loads((REPO / "topo" / "manifest.json").read_text(encoding="utf-8")):
         if "gallery" in h:
             assert (REPO / h["gallery"]).is_file(), h
+
+
+def _lightbox_open(page):
+    return page.evaluate("!!document.querySelector('.lightbox')?.open")
+
+
+def test_photography_and_gallery_corners_are_square(browser, base_url):
+    ctx, page, _ = _open(browser, base_url + "photography.html")
+    try:
+        assert page.evaluate("getComputedStyle(document.querySelector('.gallery-card')).borderRadius") == "0px"
+        page.goto(base_url + GALLERIES[0], wait_until="networkidle")
+        assert page.evaluate("getComputedStyle(document.querySelector('.photo-collection img')).borderRadius") == "0px"
+    finally:
+        ctx.close()
+
+
+def test_gallery_lightbox(browser, base_url):
+    """Click a photo: it's enlarged with its title; arrows/keys step through; Esc, X, or a click beside it closes."""
+    ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+    page = ctx.new_page()
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+
+    def three_photos(route):        # galleries have one photo for now; give this one three
+        html = route.fetch().text()
+        fig = re.search(r"<figure>.*?</figure>", html, re.S).group(0)
+        figs = [fig.replace('data-title="Photo title"', f'data-title="Photo {n}"') for n in (1, 2, 3)]
+        route.fulfill(body=html.replace(fig, "".join(figs)), content_type="text/html")
+
+    page.route("**/" + GALLERIES[0], three_photos)
+    page.goto(base_url + GALLERIES[0], wait_until="networkidle")
+    try:
+        title = page.locator(".lightbox-title")
+        imgs = page.locator(".photo-collection img")
+        imgs.nth(1).click()
+        assert _lightbox_open(page) and title.inner_text() == "Photo 2"
+        big = page.locator(".lightbox-img").bounding_box()
+        assert abs(big["x"] + big["width"] / 2 - 720) < 2                      # centred
+        assert title.bounding_box()["y"] > big["y"] + big["height"]            # title below the photo
+        page.click(".lightbox-next"); assert title.inner_text() == "Photo 3"
+        page.click(".lightbox-next"); assert title.inner_text() == "Photo 1"   # wraps around
+        page.click(".lightbox-prev"); assert title.inner_text() == "Photo 3"
+        page.keyboard.press("ArrowLeft"); assert title.inner_text() == "Photo 2"
+        page.keyboard.press("ArrowRight"); assert title.inner_text() == "Photo 3"
+        page.click(".lightbox-img"); assert _lightbox_open(page)               # clicking the photo keeps it open
+        page.keyboard.press("Escape"); assert not _lightbox_open(page)
+        imgs.nth(0).click(); page.click(".lightbox-close"); assert not _lightbox_open(page)
+        imgs.nth(0).click()
+        page.mouse.click(720, 20); assert _lightbox_open(page)                 # above the photo: stays open
+        page.click(".lightbox-title"); assert _lightbox_open(page)             # below it: stays open
+        big = page.locator(".lightbox-img").bounding_box()
+        page.mouse.click(big["x"] - 40, 200); assert not _lightbox_open(page)  # to its left: closes
+        imgs.nth(0).click()
+        page.mouse.click(big["x"] + big["width"] + 40, 200); assert not _lightbox_open(page)   # to its right
+        imgs.nth(0).focus(); page.keyboard.press("Enter"); assert _lightbox_open(page)    # keyboard opens it too
+        assert errors == []
+    finally:
+        ctx.close()
+
+
+def test_lightbox_hides_arrows_with_one_photo(browser, base_url):
+    ctx, page, _ = _open(browser, base_url + GALLERIES[0])
+    try:
+        page.locator(".photo-collection img").first.click()
+        assert _lightbox_open(page)
+        assert page.locator(".lightbox-title").inner_text() == "Photo title"
+        assert not page.locator(".lightbox-next").is_visible() and page.locator(".lightbox-close").is_visible()
+    finally:
+        ctx.close()
