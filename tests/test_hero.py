@@ -479,12 +479,8 @@ def test_photo_card_shows_whole_photo_beside_marker(browser, base_url, shots, vp
     k = page.evaluate(CARD_LAYOUT)
     assert abs(k["shape"] - 1) < 0.02, "the card crops the photo"
     assert k["rect"][0] >= 0 and k["rect"][1] >= 0 and k["rect"][2] <= vp["width"] and k["rect"][3] <= vp["height"], k["rect"]
-    portrait = vp["width"] <= 700 or vp["width"] <= vp["height"]
-    if portrait:
-        # phones / upright tablets: right beside the marker, like on a monitor (may cover the name)
-        assert k["gapToMarker"] <= 24, f"card is {k['gapToMarker']:.0f}px from the marker"
-    else:
-        assert not k["coversText"], "the card covers the name or tagline"
+    # right beside the marker on every screen (it may cover the name and tagline)
+    assert k["gapToMarker"] <= 24, f"card is {k['gapToMarker']:.0f}px from the marker"
     assert not k["coversMarker"], "the card covers the marker"
     assert not k["tagOnTop"], "the coordinate tag is drawn over the card"
 

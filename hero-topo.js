@@ -213,24 +213,14 @@
         if (!card.hidden) layoutCard();
     }
 
-    // Lay the card out next to the marker, never covering it.
-    // Landscape screens (laptops, monitors): use the clear space right of, above or below the
-    // name + tagline, split around the marker, whichever shows the photo biggest; only fall back
-    // to overlapping the text if none can show it at a usable size.
-    // Portrait screens (phones, upright tablets): the text spans the width, so text-free space
-    // is far from the marker. There the card opens right beside the marker, like on a monitor,
-    // and may cover the name while it's open.
-    var portrait = window.matchMedia("(max-width: 700px), (max-aspect-ratio: 1/1)");
+    // Lay the card out right beside the marker, never covering it, on whichever side
+    // (right, left, below, above) shows the photo biggest. It may cover the name and
+    // tagline while it's open.
     function layoutCard() {
-        var h = hero.getBoundingClientRect(), t = textRect(), m = marker.getBoundingClientRect();
-        var E = 12, P = 12, G = 10, MIN = 110;
+        var h = hero.getBoundingClientRect(), m = marker.getBoundingClientRect();
+        var E = 12, G = 10;
         var R = Math.min(h.right, document.documentElement.clientWidth) - E;
         var hero_ = { l: h.left + E, t: h.top + E, r: R, b: h.bottom - E };
-        var clear = [
-            { l: t.right + P, t: hero_.t, r: R, b: hero_.b },                 // right of the text
-            { l: hero_.l, t: hero_.t, r: R, b: t.top - P },                   // above it
-            { l: hero_.l, t: t.bottom + P, r: R, b: hero_.b }                 // below it
-        ];
         function aroundMarker(rg) {                                         // pieces of rg that avoid the marker
             var out = [];
             var hitsMarker = rg.l < m.right + G && rg.r > m.left - G && rg.t < m.bottom + G && rg.b > m.top - G;
@@ -252,7 +242,7 @@
             });
             return best;
         }
-        var best = (portrait.matches ? null : pick(clear, MIN)) || pick([hero_], 0);
+        var best = pick([hero_], 0);
         if (!best) return;
         var rg = best.rg, f = best.f;
         // the caption may wrap at this width: re-measure it and refit until the size settles
