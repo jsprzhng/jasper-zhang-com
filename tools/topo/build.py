@@ -96,6 +96,7 @@ def build(hike: Hike, force: bool = False, log=print) -> Result:
         res.warnings.append(f"{np.isnan(core).mean():.0%} of the map has no elevation data "
                             "(outside the source's coverage?)")
     zmin, zmax = float(np.nanmin(core)), float(np.nanmax(core))
+    marker_elev = _elev_at(grid, area, mx, my) if marker_svg else None
     cy, cx = core.shape[0] // 2, core.shape[1] // 2
     centre = core[cy - 1:cy + 2, cx - 1:cx + 2]
     if grid.missing_tiles or (np.nanmax(centre) <= 0.5):
@@ -123,7 +124,7 @@ def build(hike: Hike, force: bool = False, log=print) -> Result:
                 continue
             c = ct.Contours(iv, tol, lines)
             c.labels = ct.place_labels(c.lines, w, h)
-            text = _render(hike, area, c, w, h, zmin, zmax, marker_svg)
+            text = _render(hike, area, c, w, h, zmin, zmax, marker_svg, marker_elev)
             if len(text.encode()) <= MAX_BYTES:
                 result = (c, text)
                 break
@@ -158,7 +159,20 @@ def build(hike: Hike, force: bool = False, log=print) -> Result:
     return res
 
 
-def _render(hike, area, c, w, h, zmin, zmax, marker_svg) -> str:
+def _elev_at(grid, area, x, y) -> float | None:
+    """Elevation at a UTM point, interpolated between the 4 nearest DEM pixel centres."""
+    fj = (x - area.xmin) / grid.res + grid.pad - 0.5
+    fi = (area.ymax - y) / grid.res + grid.pad - 0.5
+    i0, j0 = int(np.floor(fi)), int(np.floor(fj))
+    di, dj = fi - i0, fj - j0
+    q = grid.z[i0:i0 + 2, j0:j0 + 2]
+    if q.shape != (2, 2) or np.isnan(q).any():
+        return None
+    return float(q[0, 0] * (1 - di) * (1 - dj) + q[0, 1] * (1 - di) * dj
+                 + q[1, 0] * di * (1 - dj) + q[1, 1] * di * dj)
+
+
+def _render(hike, area, c, w, h, zmin, zmax, marker_svg, marker_elev=None) -> str:
     meta = {
         "hash": input_hash(hike), "slug": hike.slug, "name": hike.name,
         "lat": f"{area.lat:.5f}", "lon": f"{area.lon:.5f}",
@@ -169,4 +183,6 @@ def _render(hike, area, c, w, h, zmin, zmax, marker_svg) -> str:
     photo_url = f"{URL_PREFIX}{hike.slug}.webp" if (hike.photo and marker_svg) else None
     if photo_url:
         meta["marker-lat"], meta["marker-lon"] = f"{hike.marker['lat']:.5f}", f"{hike.marker['lon']:.5f}"
+        if marker_elev is not None:
+            meta["marker-elev"] = f"{marker_elev:.0f}"
     return render(c, w, h, meta, marker_svg, photo_url)

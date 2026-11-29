@@ -7,7 +7,7 @@ import pytest
 from tools.topo import area as area_mod
 from tools.topo import contours as ct
 from tools.topo.config import Hike
-from tools.topo.manifest import fmt_coords, fmt_elev
+from tools.topo.manifest import fmt_coords, fmt_elev, fmt_point_elev
 from tools.topo.svg import path_d, read_meta, render
 
 
@@ -119,3 +119,17 @@ def test_formatting():
     assert fmt_coords(49.933, -123.03) == "49.93°N 123.03°W"
     assert fmt_coords(-33.9, 151.2) == "33.90°S 151.20°E"
     assert fmt_elev(1234, 2189) == "1,250–2,200 m"
+    assert fmt_point_elev(1483.4) == "1,480 m" and fmt_point_elev(746) == "750 m"
+
+
+def test_elevation_at_the_photo_is_interpolated_from_the_dem():
+    from types import SimpleNamespace
+    from tools.topo.build import _elev_at
+    z = np.arange(36, dtype=float).reshape(6, 6) * 10          # +10 m per column, +60 m per row
+    grid = SimpleNamespace(z=z, res=30.0, pad=1)
+    area = SimpleNamespace(xmin=0.0, ymax=120.0)
+    assert _elev_at(grid, area, 15, 105) == pytest.approx(70)     # centre of the first core pixel
+    assert _elev_at(grid, area, 30, 105) == pytest.approx(75)     # halfway to the next column
+    assert _elev_at(grid, area, 30, 90) == pytest.approx(105)     # and halfway down a row
+    z[2, 2] = np.nan
+    assert _elev_at(grid, area, 30, 90) is None                   # no data → no elevation

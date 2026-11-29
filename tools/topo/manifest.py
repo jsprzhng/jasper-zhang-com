@@ -17,6 +17,10 @@ def fmt_elev(lo: float, hi: float) -> str:
     return f"{r(lo):,}–{r(hi):,} m"
 
 
+def fmt_point_elev(v: float) -> str:
+    return f"{int(round(v / 10.0) * 10):,} m"
+
+
 def entry(hike: Hike) -> dict | None:
     p = svg_path(hike.slug)
     if not p.exists():
@@ -27,7 +31,9 @@ def entry(hike: Hike) -> dict | None:
         "name": hike.name,
         "svg": f"{URL_PREFIX}{hike.slug}.svg",
         "coords": fmt_coords(float(m["lat"]), float(m["lon"])),
-        "elev": fmt_elev(float(m["elev-min"]), float(m["elev-max"])),
+        # where the photo was taken if there is one, otherwise the map's range
+        "elev": (fmt_point_elev(float(m["marker-elev"])) if "marker-elev" in m
+                 else fmt_elev(float(m["elev-min"]), float(m["elev-max"]))),
         "interval_m": int(float(m["interval"])) if float(m["interval"]).is_integer() else float(m["interval"]),
     }
     if (OUT / f"{hike.slug}.webp").exists() and "marker-lat" in m:
