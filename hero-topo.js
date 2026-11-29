@@ -95,17 +95,33 @@
         cardImg.alt = "Photo taken at " + hike.name;
         cardImg.removeAttribute("src");                       // set when the card first opens
         cardImg.dataset.src = hike.photo;
-        cardCap.textContent = hike.name;
+        // The caption links to the hike's photo gallery when it has one.
+        cardCap.textContent = "";
+        if (hike.gallery) {
+            var a = document.createElement("a");
+            a.className = "topo-card-link";
+            a.href = hike.gallery;
+            a.textContent = hike.name;
+            var arrow = document.createElement("span");
+            arrow.setAttribute("aria-hidden", "true");
+            arrow.textContent = " →";
+            a.appendChild(arrow);
+            cardCap.appendChild(a);
+        } else {
+            cardCap.textContent = hike.name;
+        }
         preloadPhoto(hike.photo);
         placeMarker();
     }
 
     // The card takes the photo's own shape (tall, wide or square) so the whole image shows.
-    // Fetch it quietly once the map is up, so its size is known before anyone hovers.
+    // Fetch it quietly once the draw-in has finished (and the browser is idle), so its size is
+    // known before anyone hovers without competing with the animation.
     var photo = { url: null, w: 4, h: 3, ready: false };
     function preloadPhoto(url) {
         photo = { url: url, w: 4, h: 3, ready: false };
-        setTimeout(function () {
+        var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 0); };
+        setTimeout(function () { idle(function () {
             if (photo.url !== url) return;
             var im = new Image();
             im.decoding = "async";
@@ -116,7 +132,7 @@
                 if (!card.hidden) layoutCard();
             };
             im.src = url;
-        }, 1200);
+        }, { timeout: 1000 }); }, 2200);
     }
 
     // How big can the card's image be inside a w x h box, keeping the photo's own shape?
@@ -297,6 +313,12 @@
     marker.addEventListener("focus", function () { if (marker.matches(":focus-visible")) showCard(); });
     marker.addEventListener("blur", function () { setTimeout(function () {
         if (!card.contains(document.activeElement) && document.activeElement !== marker) hideCard();
+    }, 0); });
+    // Keyboard: focus can move from the marker into the card (its gallery link); close the card
+    // once focus leaves both.
+    card.addEventListener("focusout", function () { setTimeout(function () {
+        var a = document.activeElement;
+        if (!card.contains(a) && a !== marker) hideCard();
     }, 0); });
     document.addEventListener("keydown", function (e) {
         if (e.key === "Escape" && !card.hidden) { hideCard(); marker.focus({ preventScroll: true }); }

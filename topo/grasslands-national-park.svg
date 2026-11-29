@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="topo-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" data-hash="a1859731ee872c11" data-slug="grasslands-national-park" data-name="Grasslands National Park" data-lat="49.21130" data-lon="-107.61340" data-elev-min="774" data-elev-max="924" data-interval="5" data-paths="148" data-width-m="18000" data-height-m="10125" data-crs="EPSG:32613" data-marker-lat="49.19123" data-marker-lon="-107.56387">
+<svg xmlns="http://www.w3.org/2000/svg" class="topo-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" data-hash="f2e00dc6933d69da" data-slug="grasslands-national-park" data-name="Grasslands National Park" data-lat="49.21130" data-lon="-107.61340" data-elev-min="774" data-elev-max="924" data-interval="5" data-paths="148" data-width-m="18000" data-height-m="10125" data-crs="EPSG:32613" data-marker-lat="49.19123" data-marker-lon="-107.56387">
 <style>.topo-svg path{vector-effect:non-scaling-stroke}</style>
 <g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">
 <path class="index" data-elev="775" pathLength="1" d="M1070.4 900l-1.5-1.2-5.1-8.8-3.8 3.8-8.8 4-1.5 2.2"/>

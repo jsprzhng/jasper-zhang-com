@@ -79,7 +79,7 @@ nav a {
     transition: color .15s, background .15s;
 }
 nav a:hover { color: var(--fg); background: var(--border); text-decoration: none; }
-nav a[aria-current="page"] { color: var(--fg); background: var(--border); }
+nav a[aria-current] { color: var(--fg); background: var(--border); }   /* "page", or "true" on a gallery inside Photography */
 @media (max-width: 420px) {
     nav a { padding: 6px 8px; font-size: 14px; }
 }
@@ -211,6 +211,9 @@ main { flex: 1; padding-top: var(--nav-h); }
     border-radius: 7px; background: var(--border);
 }
 .topo-card figcaption { margin: 6px 2px 0; font-size: 14px; color: var(--muted); }
+.topo-card-link { color: var(--fg); font-weight: 500; }
+.topo-card-link:hover { color: var(--accent); text-decoration: underline; }
+.topo-card-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
     .topo.is-drawing path, .topo.is-drawing .elev-labels, .topo.is-fading svg, .topo-tag.is-delayed {
@@ -258,18 +261,40 @@ main { flex: 1; padding-top: var(--nav-h); }
 .project-body li { margin: 4px 0; }
 .project-body li::marker { color: var(--accent); }
 
-/* Photography */
-.gallery {
-    display: grid; gap: 12px;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+/* Photography: your writing, then a grid of gallery boxes (cover photo + title) */
+.prose { max-width: 68ch; margin: 16px 0 48px; }
+.prose p { margin: 0 0 16px; font-size: 1.1rem; }
+.gallery-grid {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; gap: 24px;
+    grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr));   /* 2 across on desktop, 1 on phones */
 }
-.gallery figure { margin: 0; }
-.gallery img, .gallery .placeholder {
-    display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover;
-    border-radius: 10px; background: var(--border);
+.gallery-card {
+    display: block; height: 100%; overflow: hidden;
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    color: var(--fg);
+    transition: border-color .2s, translate .2s, box-shadow .2s;
 }
-.gallery .placeholder { display: grid; place-items: center; color: var(--muted); font-size: 14px; }
-.gallery figcaption { margin-top: 6px; font-size: 14px; color: var(--muted); }
+.gallery-card:hover { text-decoration: none; border-color: var(--accent); translate: 0 -3px; box-shadow: 0 12px 28px -14px rgb(0 0 0 / .6); }
+.gallery-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.gallery-card img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; background: var(--border); }
+.gallery-card-title { display: block; padding: 14px 16px 16px; font-size: 1.15rem; font-weight: 500; line-height: 1.3; }
+
+/* Gallery pages: back button, title + description, then the photos at their own shape */
+.back-link {
+    display: inline-flex; align-items: center; gap: 8px;
+    margin: 0 0 28px; padding: 6px 14px 6px 11px;
+    border: 1px solid var(--border); border-radius: 999px;
+    color: var(--fg); font-size: 15px; font-weight: 500;
+    transition: border-color .15s, background .15s;
+}
+.back-link:hover { text-decoration: none; border-color: var(--accent); background: var(--card); }
+.back-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.gallery-page h1 { margin-bottom: 16px; }
+.photo-collection { columns: 3 280px; column-gap: 16px; }
+.photo-collection figure { margin: 0 0 16px; break-inside: avoid; }
+.photo-collection img { display: block; width: 100%; height: auto; border-radius: 8px; background: var(--card); }
+.photo-collection figcaption { margin-top: 6px; font-size: 14px; color: var(--muted); }
 
 /* Contacts */
 .contact-list { list-style: none; padding: 0; margin: 0; max-width: 560px; }
@@ -288,5 +313,6 @@ footer {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    nav a { transition: none; }
+    nav a, .gallery-card, .back-link { transition: none; }
+    .gallery-card:hover { translate: none; }
 }

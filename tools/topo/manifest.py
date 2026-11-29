@@ -32,6 +32,8 @@ def entry(hike: Hike) -> dict | None:
     }
     if (OUT / f"{hike.slug}.webp").exists() and "marker-lat" in m:
         e["photo"] = f"{URL_PREFIX}{hike.slug}.webp"
+    if hike.gallery:
+        e["gallery"] = hike.gallery
     return e
 
 

@@ -130,3 +130,12 @@ def test_bad_slug(hikes):
 def test_real_configs_load():
     for p in config.all_configs():
         load(p)
+
+
+def test_gallery_link(hikes, monkeypatch):
+    monkeypatch.setattr(config, "REPO", hikes.dir)
+    (hikes.dir / "gallery-x.html").write_text("<html></html>", encoding="utf-8")
+    h = load(hikes("name: X\ncenter: { lat: 49.9, lon: -123 }\ngallery: gallery-x.html\n"))
+    assert h.gallery == "gallery-x.html" and h.warnings == []
+    h = load(hikes("name: X\ncenter: { lat: 49.9, lon: -123 }\ngallery: gallery-missing.html\n"))
+    assert h.gallery is None and any("doesn't exist" in w for w in h.warnings)

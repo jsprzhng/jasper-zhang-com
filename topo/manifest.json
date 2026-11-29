@@ -6,7 +6,8 @@
     "coords": "50.74°N 111.51°W",
     "elev": "650–750 m",
     "interval_m": 5,
-    "photo": "topo/dinosaur-provincial-park.webp"
+    "photo": "topo/dinosaur-provincial-park.webp",
+    "gallery": "gallery-dinosaur-provincial-park.html"
   },
   {
     "slug": "glacier-national-park",
@@ -15,7 +16,8 @@
     "coords": "51.24°N 117.60°W",
     "elev": "900–2,850 m",
     "interval_m": 50,
-    "photo": "topo/glacier-national-park.webp"
+    "photo": "topo/glacier-national-park.webp",
+    "gallery": "gallery-glacier-national-park.html"
   },
   {
     "slug": "grasslands-national-park",
@@ -24,6 +26,7 @@
     "coords": "49.21°N 107.61°W",
     "elev": "750–900 m",
     "interval_m": 5,
-    "photo": "topo/grasslands-national-park.webp"
+    "photo": "topo/grasslands-national-park.webp",
+    "gallery": "gallery-grasslands-national-park.html"
   }
 ]

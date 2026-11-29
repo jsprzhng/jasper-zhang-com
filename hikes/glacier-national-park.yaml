@@ -6,4 +6,5 @@ center: { lat: 51.2448, lon: -117.5964 }
 span_km: 13
 photo: "photos/Loop Brook Trail.jpg"
 marker: { lat: 51.259275, lon: -117.536656 }   # Loop Brook trail; the photo has no GPS in its EXIF
+gallery: gallery-glacier-national-park.html           # the photo card's caption links here
 smoothing: 1.4       # smoother lines on the steep, rugged slopes

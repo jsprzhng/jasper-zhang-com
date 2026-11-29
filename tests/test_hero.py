@@ -218,8 +218,13 @@ def test_marker_keyboard(browser, base_url):
     assert page.evaluate("document.activeElement.className") == "topo-marker"
     page.keyboard.press("Enter")
     assert state(page)["card"]                                  # Enter toggles it back open
-    page.keyboard.press("Tab")                                  # tabbing away closes it
+    page.keyboard.press("Tab")                                  # Tab moves into the card: its gallery link
     page.wait_for_timeout(50)
+    assert page.evaluate("document.activeElement.closest('.topo-card') !== null")
+    assert state(page)["card"]
+    page.keyboard.press("Tab")                                  # tabbing out of the card closes it
+    page.wait_for_timeout(50)
+    assert page.evaluate("document.activeElement.className") == "topo-another"
     assert not state(page)["card"]
 
 
@@ -465,7 +470,7 @@ def test_photo_card_shows_whole_photo_beside_marker(browser, base_url, shots, vp
     page = new_page(browser, viewport=vp, reduced_motion="reduce", has_touch=touch)
     page.goto(base_url)
     page.wait_for_selector(".topo-marker:not([hidden])")
-    page.wait_for_timeout(1600)                                   # the photo preloads after ~1.2 s
+    page.wait_for_timeout(3000)                                   # the photo preloads once the draw-in is done (~2.2 s)
     b = page.locator(".topo-marker").bounding_box()
     x, y = b["x"] + b["width"] / 2, b["y"] + b["height"] / 2
     (page.touchscreen.tap if touch else page.mouse.move)(x, y)
@@ -482,3 +487,22 @@ def test_photo_card_shows_whole_photo_beside_marker(browser, base_url, shots, vp
         assert not k["coversText"], "the card covers the name or tagline"
     assert not k["coversMarker"], "the card covers the marker"
     assert not k["tagOnTop"], "the coordinate tag is drawn over the card"
+
+
+def test_photo_card_caption_links_to_gallery(browser, base_url):
+    page = new_page(browser)
+    page.goto(base_url)
+    page.wait_for_selector(".topo-marker:not([hidden])")
+    page.wait_for_timeout(3000)                                   # let the photo preload so the card has its final size
+    b = page.locator(".topo-marker").bounding_box()
+    page.mouse.move(b["x"] + b["width"] / 2, b["y"] + b["height"] / 2)
+    page.wait_for_function("!document.querySelector('.topo-card').hidden")
+    page.wait_for_timeout(300)                                    # let the card's short opening animation finish
+    link = page.locator(".topo-card figcaption a")
+    assert link.get_attribute("href") == "gallery-garibaldi-lake.html"
+    assert link.inner_text().startswith("Garibaldi Lake")
+    # moving from the marker onto the card keeps it open, so the link can be clicked
+    lb = link.bounding_box()
+    page.mouse.move(lb["x"] + 4, lb["y"] + lb["height"] / 2, steps=8)
+    page.wait_for_timeout(300)
+    assert page.evaluate("!document.querySelector('.topo-card').hidden")

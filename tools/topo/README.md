@@ -38,6 +38,7 @@ Or, in Claude Code: `/add-hike Joffre Lakes, center 50.3400, -122.4800, photo hi
 | `bbox: {west, south, east, north}` | | exact area. Precedence: bbox > gpx > center |
 | `photo` | | shown from the marker; position from its EXIF GPS |
 | `marker: {lat, lon}` | | marker position; overrides the photo's EXIF |
+| `gallery` | | a page (e.g. `gallery-joffre-lakes.html`) the photo card's caption links to |
 | `interval_m` | auto | contour interval. Auto picks 10/20/25/50/100/200 m, closest to `target_lines` (40) levels |
 | `smoothing` | 1.0 | Gaussian sigma in 30 m DEM pixels (0 = off) |
 | `aspect` | "16:9" | map shape; the area grows (never shrinks) to fit it |

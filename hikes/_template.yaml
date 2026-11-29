@@ -16,6 +16,7 @@ span_km: 8                                  # width of the map around the center
 # A photo with GPS data in its EXIF, or exact coordinates in `marker`.
 # photo: photos/garibaldi.jpg               # shown when the marker is hovered, tapped or focused
 # marker: { lat: 49.9312, lon: -123.0251 }  # overrides the photo's EXIF location
+# gallery: gallery-garibaldi.html         # the card's caption links to this page
 
 # --- Optional overrides (defaults are computed automatically) ---------------
 # interval_m: 40          # contour interval in metres; default = auto

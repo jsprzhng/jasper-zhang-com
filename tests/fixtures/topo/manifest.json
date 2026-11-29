@@ -6,7 +6,8 @@
     "coords": "49.93°N 123.03°W",
     "elev": "1,250–2,200 m",
     "interval_m": 25,
-    "photo": "topo/garibaldi-lake.webp"
+    "photo": "topo/garibaldi-lake.webp",
+    "gallery": "gallery-garibaldi-lake.html"
   },
   {
     "slug": "joffre-lakes",

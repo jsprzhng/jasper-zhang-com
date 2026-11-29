@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dinosaur Provincial Park · Jasper Zhang</title>
+    <meta name="description" content="Dinosaur Provincial Park: a photo gallery by Jasper Zhang.">
+    <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="preload" href="fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="styles.css">
+    <script src="main.js" defer></script>
+</head>
+<body>
+    <header class="nav">
+        <div class="wrap">
+            <a class="brand" href="index.html" aria-label="Jasper Zhang, home">JZ</a>
+            <nav>
+                <a href="projects.html">Projects</a>
+                <a href="photography.html" aria-current="true">Photography</a>
+                <a href="contact.html">Contacts</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="wrap page gallery-page">
+        <a class="back-link" href="photography.html"><span aria-hidden="true">←</span> Photography</a>
+        <h1>Dinosaur Provincial Park</h1>
+        <!-- Your writing: a short description of this gallery. -->
+        <div class="prose">
+            <p>A short description of this gallery: where and when you took these photos, and what the place was like.</p>
+        </div>
+
+        <!-- The photos. To add one, put a web-sized copy in images/galleries/dinosaur-provincial-park/ and copy a <figure>.
+             Photos keep their own shape (tall or wide); nothing is cropped. -->
+        <div class="photo-collection">
+            <figure>
+                <img src="images/galleries/dinosaur-provincial-park/dinosaur-provincial-park-1.webp" alt="Badlands hoodoos and a lone tree under a cloudy sky at Dinosaur Provincial Park" width="1200" height="1600" loading="lazy" decoding="async">
+            </figure>
+        </div>
+    </main>
+
+    <footer>
+        <div class="wrap">© <span id="year">2026</span> Jasper Zhang</div>
+    </footer>
+</body>
+</html>

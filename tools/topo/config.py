@@ -29,7 +29,7 @@ DEFAULTS = {
     "source": "copernicus",
     "in_rotation": True,
 }
-KNOWN_KEYS = {"name", "center", "gpx", "bbox", "photo", "marker", *DEFAULTS}
+KNOWN_KEYS = {"name", "center", "gpx", "bbox", "photo", "marker", "gallery", *DEFAULTS}
 SOURCES = {"copernicus", "nrcan"}
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 
@@ -50,6 +50,7 @@ class Hike:
     photo: Path | None = None
     marker: dict | None = None        # from config, or filled from photo EXIF
     marker_from: str | None = None    # "config" | "exif"
+    gallery: str | None = None        # site page the hero card's caption links to
     span_km: float = 8.0
     interval_m: float | None = None
     target_lines: int = 40
@@ -242,6 +243,14 @@ def _load(path: Path, slug: str, read_photo_gps: bool) -> Hike:
         w = region_warning(hike.marker["lat"], hike.marker["lon"], "marker")
         if w:
             warnings.append(w)
+
+    # ---- gallery page linked from the photo card's caption (a page at the site root)
+    if raw.get("gallery"):
+        g = str(raw["gallery"]).strip().lstrip("/")
+        if not (REPO / g).is_file():
+            warnings.append(f"`gallery` page '{g}' doesn't exist, so the photo card won't link to it")
+        else:
+            hike.gallery = g
 
     return hike
 

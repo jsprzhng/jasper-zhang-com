@@ -6,5 +6,6 @@ center: { lat: 50.74299, lon: -111.51302 }
 span_km: 14
 photo: "photos/Dinosaur Provincial Park.jpg"
 marker: { lat: 50.7642436895713, lon: -111.49711981200542 }   # the photo has no GPS in its EXIF
+gallery: gallery-dinosaur-provincial-park.html           # the photo card's caption links here
 interval_m: 5        # low relief (~210 m), so a fine interval to show the valley walls
 smoothing: 1.6       # tames the jagged badlands edges
