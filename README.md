@@ -9,9 +9,8 @@ A small, fast, multi-page static site:
 - **Home** (`index.html`): a full-screen hero with my name and title
 - **Projects** (`projects.html`): cards with a short description and tags for each project
 - **Photography** (`photography.html`): a photo gallery
-- **Contacts** (`contact.html`): email, LinkedIn, and résumé
 
-A fixed menu bar sits at the top of every page. "JZ" on the left links home, and the buttons on the right open each page.
+A fixed menu bar sits at the top of every page, and the footer at the bottom carries the copyright, email and LinkedIn. "JZ" on the left links home, and the buttons on the right open each page.
 
 ## Tech
 
@@ -27,7 +26,6 @@ A fixed menu bar sits at the top of every page. "JZ" on the left links home, and
 ├── index.html        # Hero / home page
 ├── projects.html     # Projects
 ├── photography.html  # Photo gallery
-├── contact.html      # Contacts
 ├── styles.css        # Shared styles
 ├── main.js           # Footer year
 └── images/
@@ -50,10 +48,8 @@ python -m http.server 8000
 | Menu bar   | the `<header class="nav">` block, which is repeated at the top of each page            |
 | Projects   | the `<article class="card">` entries in `projects.html`; copy one to add another       |
 | Photos     | the `<figure>` entries in `photography.html`; put images in `images/`                  |
-| Contacts   | the list in `contact.html`                                                            |
+| Contacts   | the email and LinkedIn links in the `<footer>` block, repeated at the bottom of each page |
 | Colors     | the CSS variables in `:root` at the top of `styles.css`                               |
-
-The résumé link points to `resume.pdf`. Add that file to the repo root so the link works.
 
 ## Deployment
 

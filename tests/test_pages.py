@@ -36,7 +36,7 @@ def test_photography_page_lists_every_gallery(browser, base_url):
         page.wait_for_function("[...document.images].every(i => i.complete)")
         assert _images_loaded(page)
         assert page.locator(".prose p").count() >= 1          # the intro writing
-        assert _menu(page) == ["projects.html", "photography.html", "contact.html"]   # galleries aren't in the menu
+        assert _menu(page) == ["projects.html", "photography.html"]   # galleries aren't in the menu
         assert errors == []
     finally:
         ctx.close()
@@ -60,7 +60,7 @@ def test_gallery_page(browser, base_url, gallery):
         page.evaluate("document.querySelectorAll('img').forEach(i => i.loading = 'eager')")
         page.wait_for_function("[...document.images].every(i => i.complete)")
         assert page.locator(".photo-collection img").count() >= 1 and _images_loaded(page)
-        assert _menu(page) == ["projects.html", "photography.html", "contact.html"]
+        assert _menu(page) == ["projects.html", "photography.html"]
         assert page.get_attribute('header nav a[href="photography.html"]', "aria-current")  # Photography highlighted
         back.click()
         page.wait_for_url(re.compile(r"photography\.html$"))
@@ -151,5 +151,27 @@ def test_lightbox_hides_arrows_with_one_photo(browser, base_url):
         assert _lightbox_open(page)
         assert page.locator(".lightbox-title").inner_text() == "Photo title"
         assert not page.locator(".lightbox-next").is_visible() and page.locator(".lightbox-close").is_visible()
+    finally:
+        ctx.close()
+
+
+PAGES = sorted(p.name for p in REPO.glob("*.html"))
+
+
+@pytest.mark.parametrize("path", PAGES)
+def test_footer_contacts(browser, base_url, path):
+    """Every page: copyright on the left, email and a LinkedIn icon (new tab) at the bottom right."""
+    ctx, page, _ = _open(browser, base_url + path)
+    try:
+        assert not (REPO / "contact.html").exists() and page.locator('a[href*="contact.html"], a[href*="resume"]').count() == 0
+        email = page.locator('footer a[href^="mailto:"]')
+        li = page.locator('footer a[href*="linkedin.com"]')
+        assert email.count() == 1 and li.count() == 1
+        assert li.get_attribute("target") == "_blank" and "noopener" in li.get_attribute("rel")
+        assert li.locator("svg").count() == 1 and li.inner_text().strip() == ""         # an icon, not text
+        foot = page.locator("footer .wrap").bounding_box()
+        lb = li.bounding_box()
+        assert abs((lb["x"] + lb["width"]) - (foot["x"] + foot["width"] - 24)) < 6   # flush right (24px padding)
+        assert email.bounding_box()["x"] < lb["x"]
     finally:
         ctx.close()
