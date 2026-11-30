@@ -47,7 +47,7 @@ python -m http.server 8000
 | ---------- | ------------------------------------------------------------------------------------- |
 | Menu bar   | the `<header class="nav">` block, which is repeated at the top of each page            |
 | Projects   | the `<article class="card">` entries in `projects.html`; copy one to add another       |
-| Photos     | the `<figure>` entries in `photography.html`; put images in `images/`                  |
+| Photos     | drop them in `photos-to-add/<gallery>/` and run `.venv/Scripts/python.exe -m tools.gallery` (see `photos-to-add/README.md`) |
 | Contacts   | the email and LinkedIn links in the `<footer>` block, repeated at the bottom of each page |
 | Colors     | the CSS variables in `:root` at the top of `styles.css`                               |
 
