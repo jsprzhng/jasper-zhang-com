@@ -160,11 +160,11 @@ PAGES = sorted(p.name for p in REPO.glob("*.html"))
 
 @pytest.mark.parametrize("path", PAGES)
 def test_footer_contacts(browser, base_url, path):
-    """Every page: copyright on the left, email and a LinkedIn icon (new tab) at the bottom right."""
+    """Every page: copyright on the left, a copy-email button and a LinkedIn icon (new tab) at the bottom right."""
     ctx, page, _ = _open(browser, base_url + path)
     try:
         assert not (REPO / "contact.html").exists() and page.locator('a[href*="contact.html"], a[href*="resume"]').count() == 0
-        email = page.locator('footer a[href^="mailto:"]')
+        email = page.locator("footer button.footer-email")
         li = page.locator('footer a[href*="linkedin.com"]')
         assert email.count() == 1 and li.count() == 1
         assert li.get_attribute("target") == "_blank" and "noopener" in li.get_attribute("rel")
@@ -173,5 +173,12 @@ def test_footer_contacts(browser, base_url, path):
         lb = li.bounding_box()
         assert abs((lb["x"] + lb["width"]) - (foot["x"] + foot["width"] - 24)) < 6   # flush right (24px padding)
         assert email.bounding_box()["x"] < lb["x"]
+        assert email.inner_text().strip() == "email" and email.locator("svg").count() == 1
+        assert "@" not in page.locator("footer").inner_text()                          # address isn't shown
+        page.evaluate("navigator.clipboard.writeText = t => (window.__copied = t, Promise.resolve())")
+        email.click()
+        assert email.inner_text().strip() == "copied"
+        assert page.evaluate("window.__copied") == email.get_attribute("data-email") == "jasper.zhang@uwaterloo.ca"
+        page.wait_for_function("document.querySelector('.footer-email').innerText.trim() === 'email'", timeout=4000)
     finally:
         ctx.close()
