@@ -35,7 +35,6 @@ def test_photography_page_lists_every_gallery(browser, base_url):
         page.evaluate("document.querySelectorAll('img').forEach(i => i.loading = 'eager')")
         page.wait_for_function("[...document.images].every(i => i.complete)")
         assert _images_loaded(page)
-        assert page.locator(".prose p").count() >= 1          # the intro writing
         assert _menu(page) == ["projects.html", "photography.html"]   # galleries aren't in the menu
         assert errors == []
     finally:
@@ -56,7 +55,6 @@ def test_gallery_page(browser, base_url, gallery):
         card_title = ph.locator(f'.gallery-card[href="{gallery}"] .gallery-card-title').inner_text()
         ctx2.close()
         assert title == card_title
-        assert page.locator(".prose p").count() >= 1                       # the description
         page.evaluate("document.querySelectorAll('img').forEach(i => i.loading = 'eager')")
         page.wait_for_function("[...document.images].every(i => i.complete)")
         assert page.locator(".photo-collection img").count() >= 1 and _images_loaded(page)
@@ -110,7 +108,7 @@ def test_gallery_lightbox(browser, base_url):
     def three_photos(route):        # galleries have one photo for now; give this one three
         html = route.fetch().text()
         fig = re.search(r"<figure>.*?</figure>", html, re.S).group(0)
-        figs = [fig.replace('data-title="Photo title"', f'data-title="Photo {n}"') for n in (1, 2, 3)]
+        figs = [fig.replace('data-title=""', f'data-title="Photo {n}"') for n in (1, 2, 3)]
         route.fulfill(body=html.replace(fig, "".join(figs)), content_type="text/html")
 
     page.route("**/" + GALLERIES[0], three_photos)
@@ -149,7 +147,7 @@ def test_lightbox_hides_arrows_with_one_photo(browser, base_url):
     try:
         page.locator(".photo-collection img").first.click()
         assert _lightbox_open(page)
-        assert page.locator(".lightbox-title").inner_text() == "Photo title"
+        assert page.locator(".lightbox-title").inner_text() == ""            # no title set: none shown
         assert not page.locator(".lightbox-next").is_visible() and page.locator(".lightbox-close").is_visible()
     finally:
         ctx.close()
@@ -180,5 +178,28 @@ def test_footer_contacts(browser, base_url, path):
         assert email.inner_text().strip() == "copied"
         assert page.evaluate("window.__copied") == email.get_attribute("data-email") == "jasper.zhang@uwaterloo.ca"
         page.wait_for_function("document.querySelector('.footer-email').innerText.trim() === 'email'", timeout=4000)
+    finally:
+        ctx.close()
+
+
+TEMPLATE_TEXT = ["Project One", "A short description of", "This is where you write", "A second paragraph",
+                 'data-title="Photo title"', "Untitled", "lorem ipsum"]
+
+
+@pytest.mark.parametrize("path", PAGES + ["gallery.js", "main.js", "hero-topo.js"])
+def test_no_template_text(path):
+    text = (REPO / path).read_text(encoding="utf-8").lower()
+    assert [t for t in TEMPLATE_TEXT if t.lower() in text] == []
+
+
+def test_projects_page_points_to_github(browser, base_url):
+    ctx, page, errors = _open(browser, base_url + "projects.html")
+    try:
+        assert page.locator("main").inner_text().strip().endswith(
+            "Projects coming soon. In the meantime, see my work on GitHub.")
+        gh = page.locator('main a:text-is("GitHub")')
+        assert gh.get_attribute("href") == "https://github.com/jsprzhng"
+        assert gh.get_attribute("target") == "_blank" and "noopener" in gh.get_attribute("rel")   # opens in a new tab
+        assert _menu(page) == ["projects.html", "photography.html"] and errors == []
     finally:
         ctx.close()

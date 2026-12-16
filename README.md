@@ -1,56 +1,156 @@
 # jasper-zhang.com
 
-Source for [jasper-zhang.com](https://jasper-zhang.com), the personal website and portfolio of Jasper Zhang.
+Source for my personal website, [jasper-zhang.com](https://jasper-zhang.com). I'm a Mechanical Engineering student at the University of Waterloo.
 
-## Overview
+## What's on the site
 
-A small, fast, multi-page static site:
+- **Home** (`index.html`): my name and title over a contour map of a hike I've done (see below).
+- **Projects** (`projects.html`): in progress. For now it says projects are coming soon and links to my GitHub.
+- **Photography** (`photography.html`): a grid of galleries. Each card opens a `gallery-<name>.html` page,
+  where clicking a photo shows it enlarged with its title (`gallery.js`).
 
-- **Home** (`index.html`): a full-screen hero with my name and title
-- **Projects** (`projects.html`): cards with a short description and tags for each project
-- **Photography** (`photography.html`): a photo gallery
+Every page has the same menu bar at the top and footer at the bottom (copyright year, a button that
+copies my email address, and a LinkedIn link; `main.js`).
 
-A fixed menu bar sits at the top of every page, and the footer at the bottom carries the copyright, an "email" button that copies the address, and LinkedIn. "JZ" on the left links home, and the buttons on the right open each page.
+The site itself is plain HTML, CSS and JavaScript with no framework and no build step. The font,
+Source Serif 4, is self-hosted in `fonts/` (license in `fonts/OFL.txt`). Two Python tools generate
+some of the files the site serves: the topo maps in `topo/` and the gallery photos in `images/galleries/`.
 
-## Tech
+## The topo hero
 
-- Plain HTML and CSS, with no framework, build step, or dependencies
-- One shared stylesheet (`styles.css`) and a small script (`main.js`) that keeps the footer year current and runs the copy-email button
-- Responsive layout with a deep forest-green theme
-- Typeset in [Source Serif 4](https://fonts.google.com/specimen/Source+Serif+4), loaded from Google Fonts
+The background on the home page is a contour map of one of my hikes, picked at random.
+
+1. **Hike config.** Each hike is a short YAML file in `hikes/`: a name, one location (`center`,
+   `gpx` or `bbox`), and optionally a photo, a marker position and a gallery page.
+   `hikes/_template.yaml` lists every option.
+2. **Elevation data.** `python -m tools.topo build` works out the map area on a UTM grid and
+   downloads 30 m elevation data: Copernicus GLO-30 by default, or NRCan MRDEM-30 for Canada.
+   Downloads are cached in `.cache/dem/`.
+3. **Contours to SVG.** The elevation grid is smoothed, traced into contour lines, simplified and
+   written to `topo/<slug>.svg`, with every 5th line thicker and some labelled. Each SVG is kept
+   under 100 KB and 400 paths; if it's over, the build loosens the simplification and then raises
+   the contour interval. If the hike has a photo, a WebP copy with its metadata removed goes to
+   `topo/<slug>.webp`. `topo/manifest.json` lists the hikes in rotation.
+4. **On the page.** `hero-topo.js` reads the manifest, picks a random hike (not the one shown last
+   time), and inlines its SVG. On the first visit in a browser session the lines draw in, lowest
+   elevation first; later visits fade in, and reduced-motion settings show it still. A tag in the
+   corner shows the hike's name, coordinates and the elevation where the photo was taken (or the
+   map's elevation range if there's no photo), with an "another hike" button when there are at
+   least two hikes. A pulsing marker opens a card with the photo; its caption links to the hike's
+   gallery if it has one. If the map can't load, the hero shows just the text.
+
+More detail, including every config option and fixes for common problems, is in `tools/topo/README.md`.
+
+## The gallery tool
+
+Put photos in `photos-to-add/<gallery>/` and run `python -m tools.gallery`. For each photo it:
+
+1. writes a WebP copy, 1600 px on the long side with all metadata (including GPS) removed, to
+   `images/galleries/<gallery>/`
+2. adds it as the last photo on `gallery-<gallery>.html`, with an empty title (`data-title`) and a
+   generic description (`alt`) to fill in
+3. moves the original to `photos-to-add/added/<gallery>/`
+
+Nothing in `photos-to-add/` is committed except its README.
+
+## Running locally
+
+To view the site, serve the repo root:
+
+```sh
+python -m http.server 8000
+# then open http://localhost:8000
+```
+
+The tools and tests run in a Python 3.12 virtual environment (Windows PowerShell commands, from
+the repo root):
+
+```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\python -m pip install -r tools/topo/requirements-dev.txt
+# browsers for the tests; the tests look for them in .cache/ms-playwright
+$env:PLAYWRIGHT_BROWSERS_PATH = "$PWD\.cache\ms-playwright"
+.venv\Scripts\python -m playwright install chromium firefox
+```
+
+## Running the tests
+
+```powershell
+.venv\Scripts\python -m pytest                    # everything
+.venv\Scripts\python -m pytest tools/topo/tests   # just the topo build tool
+```
+
+- `tools/topo/tests/`: the hike config checks and the build pipeline.
+- `tests/test_hero.py`: the home page hero in Chromium and Firefox, using two fixed sample hikes
+  from `tests/fixtures/topo/` so the results don't depend on the real hikes.
+- `tests/test_pages.py`: the Projects, Photography and gallery pages, the lightbox and the footer.
+- `tests/test_gallery_tool.py`: the gallery tool.
+- `tests/test_terrain.py`: checks each real map against elevation data downloaded separately
+  (needs the internet the first time).
+
+Screenshots go to `test-screenshots/`, which is not committed.
+
+## Adding a hike
+
+```powershell
+.venv\Scripts\python -m tools.topo new joffre-lakes      # creates hikes/joffre-lakes.yaml
+# edit it: set the name and one location, optionally a photo and a gallery
+.venv\Scripts\python -m tools.topo build                 # builds changed hikes and the manifest
+.venv\Scripts\python -m tools.topo preview joffre-lakes  # opens a preview in the browser
+```
+
+Then commit `hikes/` and `topo/`. In Claude Code, `/add-hike` does the same steps
+(`.claude/commands/add-hike.md`). To take a hike out of the rotation, set `in_rotation: false` in its
+YAML file and build again.
+
+## Adding a gallery
+
+1. Copy an existing gallery page to `gallery-<slug>.html`. Change the title, description meta tag
+   and `<h1>`, the `photos-to-add/<slug>/` path in the comment, and delete the old `<figure>`.
+2. In `photography.html`, copy one of the `<li>` cards and point it at the new page. The card title
+   should match the page's `<h1>`.
+3. Run `python -m tools.gallery` once to create `photos-to-add/<slug>/`, put the photos in it, and
+   run it again.
+4. Set the card's cover image in `photography.html` to one of the new photos, and fill in each
+   photo's `data-title` and `alt`.
+5. To link a hike's photo card to the gallery, add `gallery: gallery-<slug>.html` to its YAML file
+   and build again.
 
 ## Project structure
 
 ```
 .
-├── index.html        # Hero / home page
-├── projects.html     # Projects
-├── photography.html  # Photo gallery
-├── styles.css        # Shared styles
-├── main.js           # Footer year + copy-email button
-└── images/
+├── index.html                  # home page with the topo hero
+├── projects.html               # Projects (in progress)
+├── photography.html            # grid of galleries
+├── gallery-*.html              # one page per gallery (6)
+├── styles.css                  # all styles
+├── main.js                     # footer year and copy-email button
+├── gallery.js                  # enlarged photo view on gallery pages
+├── hero-topo.js                # picks, shows and animates the hero map
+├── favicon.ico
+├── apple-touch-icon.png
+├── fonts/                      # Source Serif 4 (WOFF2) and its license
+├── images/galleries/<slug>/    # web copies of gallery photos
+├── topo/                       # built maps: <slug>.svg, <slug>.webp, manifest.json
+├── hikes/
+│   ├── _template.yaml          # every config option, commented
+│   ├── <slug>.yaml             # one file per hike (5)
+│   ├── photos/                 # original hike photos
+│   └── gpx/                    # GPX tracks (empty for now)
+├── photos-to-add/README.md     # inbox for the gallery tool
+├── tools/
+│   ├── gallery.py              # python -m tools.gallery
+│   └── topo/                   # python -m tools.topo {new,build,preview,list}
+│       ├── README.md
+│       ├── requirements.txt
+│       ├── requirements-dev.txt
+│       ├── cli.py, config.py, area.py, dem.py, contours.py, svg.py,
+│       │   build.py, manifest.py, photo.py, preview.py
+│       └── tests/
+├── tests/                      # browser, gallery tool and terrain tests
+│   └── fixtures/topo/          # two fixed sample hikes for the hero tests
+├── pytest.ini
+├── .claude/commands/add-hike.md   # the /add-hike command
+└── topo-background-prompt.md   # the prompt the topo system was built from
 ```
-
-## Running locally
-
-There's nothing to install. Open `index.html` in a browser, or serve the folder so it behaves like the live site:
-
-```sh
-# Python 3
-python -m http.server 8000
-# then visit http://localhost:8000
-```
-
-## Editing content
-
-| To change… | Edit                                                                                  |
-| ---------- | ------------------------------------------------------------------------------------- |
-| Menu bar   | the `<header class="nav">` block, which is repeated at the top of each page            |
-| Projects   | the `<article class="card">` entries in `projects.html`; copy one to add another       |
-| Photos     | drop them in `photos-to-add/<gallery>/` and run `.venv/Scripts/python.exe -m tools.gallery` (see `photos-to-add/README.md`) |
-| Contacts   | the `data-email` on the footer's email button and the LinkedIn link in the `<footer>` block, repeated at the bottom of each page |
-| Colors     | the CSS variables in `:root` at the top of `styles.css`                               |
-
-## Deployment
-
-The site is fully static, so any static host can serve it as-is (GitHub Pages, Netlify, Cloudflare Pages, and so on). Point the host at the repo root and use `index.html` as the entry page.

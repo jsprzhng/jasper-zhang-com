@@ -50,7 +50,7 @@ def _next_number(folder: Path, slug: str) -> int:
 
 def _figure(src: str, alt: str, w: int, h: int) -> str:
     return (f'            <figure>\n'
-            f'                <img data-title="Photo title" src="{src}" alt="{html.escape(alt)}" '
+            f'                <img data-title="" src="{src}" alt="{html.escape(alt)}" '
             f'width="{w}" height="{h}" loading="lazy" decoding="async">\n'
             f'            </figure>\n')
 
@@ -122,8 +122,8 @@ def main() -> int:
     if not rep.added and not rep.problems:
         print(f"Nothing to add. Put photos in {INBOX}/<gallery>/ (one folder per gallery) and run this again.")
     elif rep.added:
-        print(f"\n{len(rep.added)} photo(s) added. Each has a placeholder title (data-title) and description (alt)"
-              " in its gallery page; change those to your own.")
+        print(f"\n{len(rep.added)} photo(s) added. In its gallery page, each has an empty title (data-title)"
+              " and a generic description (alt); fill those in.")
     return 1 if rep.problems else 0
 
 

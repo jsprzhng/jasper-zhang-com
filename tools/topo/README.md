@@ -73,9 +73,12 @@ rotation so the "↻ another hike" button shows.
 
 ## Tests
 
-```sh
-.venv\Scripts\python -m playwright install chromium firefox   # once; installs to .cache/ms-playwright
-.venv\Scripts\python -m pytest                                 # everything (about 1 minute)
+```powershell
+# once: install the browsers into .cache/ms-playwright, where the tests look for them
+# (without PLAYWRIGHT_BROWSERS_PATH, Playwright installs them in your user profile instead)
+$env:PLAYWRIGHT_BROWSERS_PATH = "$PWD\.cache\ms-playwright"
+.venv\Scripts\python -m playwright install chromium firefox
+.venv\Scripts\python -m pytest                                 # everything (a few minutes)
 .venv\Scripts\python -m pytest tools/topo/tests                # just the build tool (offline, fast)
 ```
 

@@ -41,7 +41,7 @@ def test_adds_a_clean_resized_copy_and_a_figure(tmp_path):
     page = (repo / "gallery-crown-mountain.html").read_text(encoding="utf-8")
     srcs = [f"images/galleries/crown-mountain/crown-mountain-{n}.webp" for n in (1, 2, 3)]
     assert [page.index(s) for s in srcs] == sorted(page.index(s) for s in srcs)   # appended in order
-    assert 'src="images/galleries/crown-mountain/crown-mountain-2.webp" alt="A photo from Crown Mountain" width="1200" height="1600"' in page
+    assert '<img data-title="" src="images/galleries/crown-mountain/crown-mountain-2.webp" alt="A photo from Crown Mountain" width="1200" height="1600"' in page
     assert page.count("<figure>") == 3 and page.index(srcs[2]) < page.index("</main>")
 
     assert not list(inbox.iterdir())                                     # originals moved aside

@@ -1,6 +1,6 @@
 // Gallery pages: click a photo to see it enlarged over a darkened page, with its title below.
 // The arrows (or ← → keys) step through the gallery; Esc, the X, or a click to the left or
-// right of the photo closes it. Titles come from each <img>'s data-title.
+// right of the photo closes it. Titles come from each <img>'s data-title (none if it's empty).
 (() => {
     const imgs = [...document.querySelectorAll(".photo-collection img")];
     if (!imgs.length) return;
@@ -46,7 +46,7 @@
         const img = imgs[i];
         big.src = img.currentSrc || img.src;
         big.alt = img.alt;
-        title.textContent = img.dataset.title || "Untitled";
+        title.textContent = img.dataset.title || "";
     }
 
     function open(n) {
