@@ -22,8 +22,17 @@
         </div>
     </header>
 
-    <main class="wrap page">
-        <h1>Photography</h1>
+    <main>
+        <!-- Silent background video. With reduced motion on, no source matches and the poster stays up. -->
+        <section class="photo-banner">
+            <video class="photo-banner-video" poster="video/grasslands-poster.webp" autoplay muted loop playsinline disablepictureinpicture tabindex="-1" aria-hidden="true">
+                <source src="video/grasslands-small.mp4" type="video/mp4" media="(max-width: 700px) and (prefers-reduced-motion: no-preference)">
+                <source src="video/grasslands.mp4" type="video/mp4" media="(min-width: 700.02px) and (prefers-reduced-motion: no-preference)">
+            </video>
+            <h1 class="wrap">Photography</h1>
+        </section>
+
+        <div class="wrap photo-galleries">
         <!-- Intro writing (optional): add <p> paragraphs inside this div. -->
         <div class="prose"></div>
 
@@ -67,6 +76,7 @@
                 </a>
             </li>
         </ul>
+        </div>
     </main>
 
     <footer>

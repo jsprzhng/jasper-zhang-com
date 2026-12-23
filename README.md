@@ -6,7 +6,8 @@ Source for my personal website, [jasper-zhang.com](https://jasper-zhang.com). I'
 
 - **Home** (`index.html`): my name and title over a contour map of a hike I've done (see below).
 - **Projects** (`projects.html`): in progress. For now it says projects are coming soon and links to my GitHub.
-- **Photography** (`photography.html`): a grid of galleries. Each card opens a `gallery-<name>.html` page,
+- **Photography** (`photography.html`): a silent looping video banner (`video/`) above a grid of
+  galleries. Each card opens a `gallery-<name>.html` page,
   where clicking a photo shows it enlarged with its title (`gallery.js`).
 
 Every page has the same menu bar at the top and footer at the bottom (copyright year, a button that
@@ -132,6 +133,7 @@ YAML file and build again.
 ├── apple-touch-icon.png
 ├── fonts/                      # Source Serif 4 (WOFF2) and its license
 ├── images/galleries/<slug>/    # web copies of gallery photos
+├── video/                      # Photography banner: full-size and phone MP4s, and a still poster
 ├── topo/                       # built maps: <slug>.svg, <slug>.webp, manifest.json
 ├── hikes/
 │   ├── _template.yaml          # every config option, commented

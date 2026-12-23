@@ -41,6 +41,28 @@ def test_photography_page_lists_every_gallery(browser, base_url):
         ctx.close()
 
 
+@pytest.mark.parametrize("motion,width,src", [
+    ("no-preference", 1440, "grasslands.mp4"), ("no-preference", 375, "grasslands-small.mp4"), ("reduce", 1440, "")])
+def test_photography_banner_video(browser, base_url, motion, width, src):
+    """The title sits over a silent looping video; reduced motion gets only the still poster."""
+    ctx = browser.new_context(viewport={"width": width, "height": 900}, reduced_motion=motion)
+    page = ctx.new_page()
+    requested = []          # checked by request: Playwright's Chromium has no H.264 decoder
+    page.on("request", lambda r: requested.append(r.url.rsplit("/", 1)[-1]))
+    page.goto(base_url + "photography.html", wait_until="load")
+    try:
+        page.wait_for_timeout(500)
+        v = page.locator(".photo-banner video")
+        assert v.evaluate("v => v.muted && v.loop && v.autoplay && v.hasAttribute('playsinline') && !v.controls")
+        assert {r for r in requested if r.endswith(".mp4")} == ({src} if src else set())
+        assert "grasslands-poster.webp" in requested
+        vb, h1 = v.bounding_box(), page.locator("h1").bounding_box()
+        assert vb["width"] == page.evaluate("document.documentElement.clientWidth")
+        assert vb["y"] < h1["y"] and h1["y"] + h1["height"] <= vb["y"] + vb["height"] + 1
+    finally:
+        ctx.close()
+
+
 @pytest.mark.parametrize("gallery", GALLERIES)
 def test_gallery_page(browser, base_url, gallery):
     ctx, page, errors = _open(browser, base_url + gallery)
