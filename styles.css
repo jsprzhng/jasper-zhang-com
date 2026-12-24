@@ -287,6 +287,22 @@ main { flex: 1; padding-top: var(--nav-h); }
 .photo-galleries { padding-top: 48px; padding-bottom: 64px; }
 .photo-galleries .prose:empty { margin: 0; }
 
+/* Cream pages (Photography and the galleries): the title's cream as the background, with the theme's colours swapped
+   to dark-on-light for the content and footer. The menu bar, banner and lightbox keep the dark theme. */
+:root:has(.cream-page) { color-scheme: light; }
+.cream-page { background: var(--fg); }
+.cream-page header.nav { background: var(--bg); }   /* solid: the see-through bar looks washed out over cream */
+.cream-page .photo-galleries, .cream-page .gallery-page, .cream-page footer {
+    --bg: #f3efe2;
+    --fg: #1b3a28;
+    --muted: #4a6350;
+    --border: #d3d2bb;
+    --card: #fbf9f1;
+    --accent: #2f6b3f;
+    color: var(--fg);
+}
+.cream-page footer { color: var(--muted); }
+
 /* Photography: your writing, then a grid of gallery boxes (cover photo + title) */
 .prose { max-width: 68ch; margin: 16px 0 48px; }
 .prose p { margin: 0 0 16px; font-size: 1.1rem; }
