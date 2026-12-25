@@ -341,12 +341,11 @@ main { flex: 1; padding-top: var(--nav-h); }
 /* Gallery pages: back button, title + description, then the photos at their own shape */
 .back-link {
     display: inline-flex; align-items: center; gap: 8px;
-    margin: 0 0 28px; padding: 6px 14px 6px 11px;
-    border: 1px solid var(--border); border-radius: 999px;
+    margin: 0 0 28px; padding: 6px 0;
     color: var(--fg); font-size: 15px; font-weight: 500;
-    transition: border-color .15s, background .15s;
+    transition: color .15s;
 }
-.back-link:hover { text-decoration: none; border-color: var(--accent); background: var(--card); }
+.back-link:hover { color: var(--accent); }
 .back-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .gallery-page h1 { margin-bottom: 16px; }
 .photo-collection { columns: 3 280px; column-gap: 16px; }
@@ -375,23 +374,21 @@ main { flex: 1; padding-top: var(--nav-h); }
 .lightbox button {
     position: absolute; display: grid; place-items: center;
     width: 48px; height: 48px; padding: 0 0 4px;
-    border: 1px solid rgb(243 239 226 / .25); border-radius: 50%;
-    background: rgb(27 58 40 / .6); color: var(--fg);
-    font-family: inherit; font-size: 32px; line-height: 1; cursor: pointer;
-    transition: background .15s, border-color .15s;
+    border: 0; background: none; color: var(--fg);
+    font-family: inherit; font-size: 40px; line-height: 1; cursor: pointer;
+    text-shadow: 0 0 6px rgb(5 14 9 / .8);      /* on phones the arrows sit over the photo */
+    transition: color .15s;
 }
-.lightbox button:hover { background: var(--card); border-color: var(--accent); }
+.lightbox button:hover { color: var(--accent); }
 .lightbox button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .lightbox button[hidden] { display: none; }
 .lightbox-close { top: 20px; right: 20px; }
-.lightbox .lightbox-close { border: 0; background: none; font-size: 40px; }   /* just the X, no circle */
-.lightbox .lightbox-close:hover { background: none; color: var(--accent); }
 .lightbox-prev { left: 24px; top: 50%; translate: 0 -50%; }
 .lightbox-next { right: 24px; top: 50%; translate: 0 -50%; }
 @media (max-width: 640px) {
     .lightbox-figure { max-width: calc(100vw - 24px); }
     .lightbox-prev { left: 8px; } .lightbox-next { right: 8px; }
-    .lightbox-prev, .lightbox-next { width: 40px; height: 40px; font-size: 28px; }
+    .lightbox-prev, .lightbox-next { width: 40px; height: 40px; }
 }
 .photo-collection figcaption { margin-top: 6px; font-size: 14px; color: var(--muted); }
 
