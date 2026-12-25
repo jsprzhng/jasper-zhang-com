@@ -42,7 +42,7 @@ def test_photography_page_lists_every_gallery(browser, base_url):
 
 
 def test_gallery_covers(browser, base_url):
-    """Every cover is the same 3:4 box showing its whole photo; hovering darkens it and shows the title."""
+    """Every cover is the same 3:4 box showing its whole photo, title and arrow; hovering darkens it."""
     ctx, page, _ = _open(browser, base_url + "photography.html")
     try:
         page.evaluate("document.querySelectorAll('img').forEach(i => i.loading = 'eager')")
@@ -51,12 +51,15 @@ def test_gallery_covers(browser, base_url):
                 i => [i.clientWidth, i.clientHeight, i.naturalWidth, i.naturalHeight])"""):
             assert abs(w / h - 3 / 4) < 0.01 and abs(nw / nh - 3 / 4) < 0.01
         card = page.locator(".gallery-card").first
-        opacity = "e => getComputedStyle(e.querySelector('.gallery-card-title')).opacity"
-        if page.evaluate("matchMedia('(hover: hover)').matches"):
-            assert card.evaluate(opacity) == "0"
-            card.hover()
-            page.wait_for_timeout(400)
-        assert card.evaluate(opacity) == "1"
+        title = card.locator(".gallery-card-title")
+        assert title.is_visible() and title.evaluate("e => getComputedStyle(e).opacity") == "1"
+        assert "\u2192" in title.evaluate("e => getComputedStyle(e, '::after').content")
+        assert page.locator(".photo-galleries h2").inner_text() == "Galleries"
+        shade = "e => getComputedStyle(e.querySelector('img')).filter"
+        assert card.evaluate(shade) == "none"
+        card.hover()
+        page.wait_for_timeout(400)
+        assert card.evaluate(shade) == "brightness(0.7)"
     finally:
         ctx.close()
 

@@ -313,9 +313,10 @@ main { flex: 1; padding-top: var(--nav-h); }
 }
 .light-page footer { color: var(--muted); }
 
-/* Photography: your writing, then a grid of gallery covers (title on hover) */
+/* Photography: your writing, then a grid of gallery covers (photo + title) */
 .prose { max-width: 68ch; margin: 16px 0 48px; }
 .prose p { margin: 0 0 16px; font-size: 1.1rem; }
+.gallery-heading { margin: 0 0 24px; font-size: clamp(1.6rem, 4vw, 2.25rem); line-height: 1.15; font-weight: 500; letter-spacing: -0.015em; }
 .gallery-grid {
     list-style: none; margin: 0; padding: 0;
     display: grid; gap: 24px;
@@ -325,18 +326,18 @@ main { flex: 1; padding-top: var(--nav-h); }
 .gallery-card:hover { text-decoration: none; }
 .gallery-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .gallery-card img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; background: var(--border); }
-/* The title sits over a dark tint. With a mouse both appear on hover (or keyboard focus);
-   touch screens can't hover, so there the title always shows along the bottom. */
+/* The title and arrow always show, over a dark fade, so it's clear each cover opens a gallery.
+   Hovering (or keyboard focus) darkens the whole photo and nudges the arrow. */
+.gallery-card img { transition: filter .25s; }
 .gallery-card-title {
-    position: absolute; inset: 0; padding: 20px;
-    display: flex; align-items: flex-end; justify-content: center; text-align: center;
-    font-size: 1.5rem; font-weight: 500; line-height: 1.25;
-    background: linear-gradient(to top, rgb(5 14 9 / .7), transparent 40%);
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 72px 16px 16px;
+    display: flex; align-items: baseline; gap: 8px;
+    font-size: 1.2rem; font-weight: 500; line-height: 1.25;
+    background: linear-gradient(to top, rgb(5 14 9 / .8), rgb(5 14 9 / .5) 45%, transparent);
 }
-@media (hover: hover) {
-    .gallery-card-title { align-items: center; background: rgb(5 14 9 / .4); opacity: 0; transition: opacity .25s; }
-    .gallery-card:hover .gallery-card-title, .gallery-card:focus-visible .gallery-card-title { opacity: 1; }
-}
+.gallery-card-title::after { content: "\2192" / ""; transition: translate .25s; }   /* arrow, not read aloud */
+.gallery-card:hover img, .gallery-card:focus-visible img { filter: brightness(.7); }
+.gallery-card:hover .gallery-card-title::after, .gallery-card:focus-visible .gallery-card-title::after { translate: 5px 0; }
 
 /* Gallery pages: back button, title + description, then the photos at their own shape */
 .back-link {
@@ -411,5 +412,5 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
 .footer-icon:focus-visible, .footer-contact a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
-    nav a, .gallery-card-title, .back-link, .lightbox button { transition: none; }
+    nav a, .gallery-card img, .gallery-card-title::after, .back-link, .lightbox button { transition: none; }
 }
