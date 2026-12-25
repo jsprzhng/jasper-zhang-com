@@ -5,13 +5,13 @@ Source for my personal website, [jasper-zhang.com](https://jasper-zhang.com). I'
 ## What's on the site
 
 - **Home** (`index.html`): my name and title over a contour map of a hike I've done (see below).
-- **Projects** (`projects.html`): one section per project (title, photo, text), plus a link to my GitHub.
+- **Projects** (`projects.html`): one section per project (title, photo, text).
 - **Photography** (`photography.html`): a silent looping video banner (`video/`) above a grid of
   galleries. Each card opens a `gallery-<name>.html` page,
   where clicking a photo shows it enlarged with its title (`gallery.js`).
 
 Every page has the same menu bar at the top and footer at the bottom (copyright year, a button that
-copies my email address, and a LinkedIn link; `main.js`).
+copies my email address, and GitHub and LinkedIn links; `main.js`).
 
 The site itself is plain HTML, CSS and JavaScript with no framework and no build step. The font,
 Source Serif 4, is self-hosted in `fonts/` (license in `fonts/OFL.txt`). Two Python tools generate

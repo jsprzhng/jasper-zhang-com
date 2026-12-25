@@ -200,7 +200,7 @@ PAGES = sorted(p.name for p in REPO.glob("*.html"))
 
 @pytest.mark.parametrize("path", PAGES)
 def test_footer_contacts(browser, base_url, path):
-    """Every page: copyright on the left, a copy-email button and a LinkedIn icon (new tab) at the bottom right."""
+    """Every page: copyright on the left, a copy-email button, then GitHub and LinkedIn icons (new tabs) at the bottom right."""
     ctx, page, _ = _open(browser, base_url + path)
     try:
         assert not (REPO / "contact.html").exists() and page.locator('a[href*="contact.html"], a[href*="resume"]').count() == 0
@@ -209,10 +209,14 @@ def test_footer_contacts(browser, base_url, path):
         assert email.count() == 1 and li.count() == 1
         assert li.get_attribute("target") == "_blank" and "noopener" in li.get_attribute("rel")
         assert li.locator("svg").count() == 1 and li.inner_text().strip() == ""         # an icon, not text
+        gh = page.locator('footer a[href="https://github.com/jsprzhng"]')
+        assert gh.get_attribute("target") == "_blank" and "noopener" in gh.get_attribute("rel")
+        assert gh.locator("svg").count() == 1 and "GitHub" in gh.get_attribute("aria-label")
         foot = page.locator("footer .wrap").bounding_box()
         lb = li.bounding_box()
         assert abs((lb["x"] + lb["width"]) - (foot["x"] + foot["width"] - 24)) < 6   # flush right (24px padding)
-        assert email.bounding_box()["x"] < lb["x"]
+        assert email.bounding_box()["x"] < gh.bounding_box()["x"] < lb["x"]
+        assert abs(gh.bounding_box()["y"] - lb["y"]) < 1                               # side by side
         assert email.inner_text().strip() == "email" and email.locator("svg").count() == 1
         assert "@" not in page.locator("footer").inner_text()                          # address isn't shown
         page.evaluate("navigator.clipboard.writeText = t => (window.__copied = t, Promise.resolve())")
@@ -240,10 +244,7 @@ def test_projects_page(browser, base_url):
         assert page.locator(".project h2").all_inner_texts() == ["Detachable Rear Wheel Cover", "WATisEmpty"]
         assert "projects coming soon" not in page.locator("main").inner_text().lower()
         first, second = (page.locator(".project").nth(n).bounding_box() for n in (0, 1))
-        assert second["y"] >= first["y"] + first["height"]                     # one after another, not side by side
-        gh = page.locator('main a:text-is("GitHub")')
-        assert gh.get_attribute("href") == "https://github.com/jsprzhng"
-        assert gh.get_attribute("target") == "_blank" and "noopener" in gh.get_attribute("rel")   # opens in a new tab
+        assert second["y"] > first["y"] + first["height"] - 1                 # one after another, not side by side
         assert _menu(page) == ["projects.html", "photography.html"] and errors == []
     finally:
         ctx.close()
