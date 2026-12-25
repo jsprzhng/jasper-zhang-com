@@ -296,21 +296,21 @@ main { flex: 1; padding-top: var(--nav-h); }
 .photo-banner-text p:empty { display: none; }
 .photo-galleries { padding-top: 48px; padding-bottom: 64px; }
 
-/* Cream pages (Photography and the galleries): the title's cream as the background, with the theme's colours swapped
+/* Light pages (Photography and the galleries): a warm off-white background, with the theme's colours swapped
    to dark-on-light for the content and footer. The menu bar, banner and lightbox keep the dark theme. */
-:root:has(.cream-page) { color-scheme: light; }
-.cream-page { background: var(--fg); }
-.cream-page header.nav { background: var(--bg); }   /* solid: the see-through bar looks washed out over cream */
-.cream-page .photo-galleries, .cream-page .gallery-page, .cream-page footer {
-    --bg: #f3efe2;
+:root:has(.light-page) { color-scheme: light; }
+.light-page { background: #fbfaf6; }
+.light-page header.nav { background: var(--bg); }   /* solid: the see-through bar looks washed out over a light page */
+.light-page .photo-galleries, .light-page .gallery-page, .light-page footer {
+    --bg: #fbfaf6;
     --fg: #1b3a28;
     --muted: #4a6350;
-    --border: #d3d2bb;
-    --card: #fbf9f1;
+    --border: #dcdcd0;
+    --card: #ffffff;
     --accent: #2f6b3f;
     color: var(--fg);
 }
-.cream-page footer { color: var(--muted); }
+.light-page footer { color: var(--muted); }
 
 /* Photography: your writing, then a grid of gallery boxes (cover photo + title) */
 .prose { max-width: 68ch; margin: 16px 0 48px; }
