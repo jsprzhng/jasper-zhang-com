@@ -245,6 +245,7 @@ main { flex: 1; padding-top: var(--nav-h); }
     margin: 0; font-size: clamp(1.6rem, 4vw, 2.25rem); line-height: 1.15;
     font-weight: 500; letter-spacing: -0.015em;
 }
+.project-meta { margin: 6px 0 0; color: var(--accent); font-size: 1.05rem; }
 .project-media { margin: 0 0 28px; }
 .project-media img, .project-media .placeholder {
     display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover;

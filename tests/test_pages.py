@@ -214,11 +214,13 @@ def test_no_template_text(path):
     assert [t for t in TEMPLATE_TEXT if t.lower() in text] == []
 
 
-def test_projects_page_points_to_github(browser, base_url):
+def test_projects_page(browser, base_url):
     ctx, page, errors = _open(browser, base_url + "projects.html")
     try:
-        assert page.locator("main").inner_text().strip().endswith(
-            "Projects coming soon. In the meantime, see my work on GitHub.")
+        assert page.locator(".project h2").all_inner_texts() == ["Detachable Rear Wheel Cover", "WATisEmpty"]
+        assert "projects coming soon" not in page.locator("main").inner_text().lower()
+        first, second = (page.locator(".project").nth(n).bounding_box() for n in (0, 1))
+        assert second["y"] >= first["y"] + first["height"]                     # one after another, not side by side
         gh = page.locator('main a:text-is("GitHub")')
         assert gh.get_attribute("href") == "https://github.com/jsprzhng"
         assert gh.get_attribute("target") == "_blank" and "noopener" in gh.get_attribute("rel")   # opens in a new tab

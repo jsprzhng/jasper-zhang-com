@@ -5,7 +5,7 @@ Source for my personal website, [jasper-zhang.com](https://jasper-zhang.com). I'
 ## What's on the site
 
 - **Home** (`index.html`): my name and title over a contour map of a hike I've done (see below).
-- **Projects** (`projects.html`): in progress. For now it says projects are coming soon and links to my GitHub.
+- **Projects** (`projects.html`): one section per project (title, photo, text), plus a link to my GitHub.
 - **Photography** (`photography.html`): a silent looping video banner (`video/`) above a grid of
   galleries. Each card opens a `gallery-<name>.html` page,
   where clicking a photo shows it enlarged with its title (`gallery.js`).
@@ -122,7 +122,7 @@ YAML file and build again.
 ```
 .
 ├── index.html                  # home page with the topo hero
-├── projects.html               # Projects (in progress)
+├── projects.html               # Projects
 ├── photography.html            # grid of galleries
 ├── gallery-*.html              # one page per gallery (6)
 ├── styles.css                  # all styles
