@@ -265,8 +265,9 @@ main { flex: 1; padding-top: var(--nav-h); }
    darkened slightly (brightness) so the cream title stands out on the bright sky. */
 .photo-banner {
     position: relative; isolation: isolate; overflow: hidden;
-    display: flex; align-items: flex-start;
-    height: clamp(320px, 62vh, 680px); padding-top: clamp(28px, 6vh, 64px);
+    display: flex; flex-direction: column; justify-content: center;
+    min-height: clamp(320px, 62vh, 680px);      /* grows if the intro text is long */
+    padding: clamp(28px, 6vh, 64px) 0 clamp(28px, 6vh, 64px);
     background: var(--card);
 }
 .photo-banner-video {
@@ -284,8 +285,16 @@ main { flex: 1; padding-top: var(--nav-h); }
     color: var(--fg);
     text-shadow: 0 2px 24px rgb(5 14 9 / .35);
 }
+.photo-banner-text { margin-top: clamp(16px, 3vh, 28px); text-align: center; }
+.photo-banner-text p {
+    max-width: 56ch; margin: 0 auto;
+    font-size: clamp(1.1rem, 1.6vw, 1.3rem); line-height: 1.5; font-weight: 500;
+    text-wrap: pretty;
+    text-shadow: 0 0 3px rgb(5 14 9 / .55), 0 1px 14px rgb(5 14 9 / .65);   /* small text needs more help on the grass */
+}
+.photo-banner-text p + p { margin-top: 12px; }
+.photo-banner-text p:empty { display: none; }
 .photo-galleries { padding-top: 48px; padding-bottom: 64px; }
-.photo-galleries .prose:empty { margin: 0; }
 
 /* Cream pages (Photography and the galleries): the title's cream as the background, with the theme's colours swapped
    to dark-on-light for the content and footer. The menu bar, banner and lightbox keep the dark theme. */
