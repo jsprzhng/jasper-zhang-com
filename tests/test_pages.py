@@ -41,6 +41,26 @@ def test_photography_page_lists_every_gallery(browser, base_url):
         ctx.close()
 
 
+def test_gallery_covers(browser, base_url):
+    """Every cover is the same 3:4 box showing its whole photo; hovering darkens it and shows the title."""
+    ctx, page, _ = _open(browser, base_url + "photography.html")
+    try:
+        page.evaluate("document.querySelectorAll('img').forEach(i => i.loading = 'eager')")
+        page.wait_for_function("[...document.images].every(i => i.complete)")
+        for w, h, nw, nh in page.evaluate("""[...document.querySelectorAll('.gallery-card img')].map(
+                i => [i.clientWidth, i.clientHeight, i.naturalWidth, i.naturalHeight])"""):
+            assert abs(w / h - 3 / 4) < 0.01 and abs(nw / nh - 3 / 4) < 0.01
+        card = page.locator(".gallery-card").first
+        opacity = "e => getComputedStyle(e.querySelector('.gallery-card-title')).opacity"
+        if page.evaluate("matchMedia('(hover: hover)').matches"):
+            assert card.evaluate(opacity) == "0"
+            card.hover()
+            page.wait_for_timeout(400)
+        assert card.evaluate(opacity) == "1"
+    finally:
+        ctx.close()
+
+
 @pytest.mark.parametrize("motion,width,src", [
     ("no-preference", 1440, "grasslands.mp4"), ("no-preference", 375, "grasslands-small.mp4"), ("reduce", 1440, "")])
 def test_photography_banner_video(browser, base_url, motion, width, src):

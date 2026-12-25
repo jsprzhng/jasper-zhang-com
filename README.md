@@ -112,7 +112,8 @@ YAML file and build again.
    should match the page's `<h1>`.
 3. Run `python -m tools.gallery` once to create `photos-to-add/<slug>/`, put the photos in it, and
    run it again.
-4. Set the card's cover image in `photography.html` to one of the new photos, and fill in each
+4. Set the card's cover image in `photography.html` to one of the new photos (a 3:4 portrait, so
+   none of it is cropped), and fill in each
    photo's `data-title` and `alt`.
 5. To link a hike's photo card to the gallery, add `gallery: gallery-<slug>.html` to its YAML file
    and build again.
