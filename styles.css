@@ -299,6 +299,7 @@ main { flex: 1; padding-top: var(--nav-h); }
 .project-body > * { max-width: 68ch; }
 .project-body > .project-summary { max-width: none; }   /* one line where there's room */
 .project-body p { margin: 0 0 16px; }
+.project-body p:has(+ .project-link) { margin-bottom: 6px; }   /* keep the link close to the text above it */
 .project-body h3 {
     margin: 28px 0 8px; color: var(--muted);
     font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
