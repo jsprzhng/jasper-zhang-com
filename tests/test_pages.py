@@ -315,7 +315,8 @@ def test_projects_page(browser, base_url):
         assert page.locator(".project h2").all_inner_texts() == ["Detachable Rear Wheel Cover", "WATisEmpty"]
         assert "projects coming soon" not in page.locator("main").inner_text().lower()
         summary, link = page.locator("#watisempty .project-summary"), page.locator("#watisempty .project-link a")
-        assert summary.evaluate("e => e.offsetHeight < 1.9 * parseFloat(getComputedStyle(e).fontSize)")      # one line
+        assert page.locator(".project-summary").evaluate_all(                     # each description is one line
+            "all => all.length === 2 && all.every(e => e.offsetHeight < 1.9 * parseFloat(getComputedStyle(e).fontSize))")
         assert link.bounding_box()["y"] > summary.bounding_box()["y"] + summary.bounding_box()["height"] - 1
         assert link.inner_text() == "GitHub" and link.get_attribute("target") == "_blank"
         assert link.get_attribute("href") == "https://github.com/jsprzhng/WATisEmpty"
