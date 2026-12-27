@@ -314,6 +314,9 @@ def test_projects_page(browser, base_url):
     try:
         assert page.locator(".project h2").all_inner_texts() == ["Detachable Rear Wheel Cover", "WATisEmpty"]
         assert "projects coming soon" not in page.locator("main").inner_text().lower()
+        link = page.locator("#watisempty .project-meta a")
+        assert link.inner_text() == "GitHub" and link.get_attribute("target") == "_blank"
+        assert link.get_attribute("href") == "https://github.com/jsprzhng/WATisEmpty"
         first, second = (page.locator(".project").nth(n).bounding_box() for n in (0, 1))
         assert second["y"] > first["y"] + first["height"] - 1                 # one after another, not side by side
         assert _menu(page) == ["projects.html", "photography.html"] and errors == []
