@@ -10,6 +10,7 @@
     <link rel="preload" href="fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="styles.css">
     <script src="main.js" defer></script>
+    <script src="slider.js" defer></script>
 </head>
 <body>
     <header class="nav">
@@ -47,8 +48,16 @@
                         <h2 id="watisempty-title">WATisEmpty</h2>
                         <p class="project-meta">Android app</p>
                     </header>
-                    <!-- Photo: replace the placeholder <div> with <img src="images/projects/FILE.webp" alt="DESCRIPTION"> -->
-                    <figure class="project-media"><div class="placeholder">Photo coming soon</div></figure>
+                    <!-- Slider (slider.js): one <li> per slide, side by side in order. All are 720 x 1470. -->
+                    <figure class="project-media slider" role="group" aria-label="WATisEmpty video and screenshots">
+                        <ul class="slider-track">
+                            <li><video src="video/watisempty.mp4" poster="video/watisempty-poster.webp" width="720" height="1470" muted loop playsinline preload="none" aria-label="Demo of the app: picking a building on the map, then checking the schedules of its rooms."></video></li>
+                            <li><img src="images/projects/watisempty/watisempty-1.webp" width="720" height="1470" loading="lazy" decoding="async" alt="Map of the Waterloo campus with buildings in yellow, each numbered with its empty classrooms."></li>
+                            <li><img src="images/projects/watisempty/watisempty-2.webp" width="720" height="1470" loading="lazy" decoding="async" alt="RCH selected on the map, with a list of its rooms that have no scheduled class."></li>
+                            <li><img src="images/projects/watisempty/watisempty-3.webp" width="720" height="1470" loading="lazy" decoding="async" alt="Schedule for room RCH 302: a timeline of the day and the list of its bookings."></li>
+                            <li><img src="images/projects/watisempty/watisempty-4.webp" width="720" height="1470" loading="lazy" decoding="async" alt="List of empty rooms filtered to the MC building, in dark mode."></li>
+                        </ul>
+                    </figure>
                     <!-- Text: add more <p> paragraphs below. -->
                     <div class="project-body">
                         <p>An Android app that shows which classrooms are empty at the University of Waterloo.</p>

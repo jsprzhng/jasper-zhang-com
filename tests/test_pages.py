@@ -241,6 +241,74 @@ def test_no_template_text(path):
     assert [t for t in TEMPLATE_TEXT if t.lower() in text] == []
 
 
+@pytest.mark.parametrize("width", [1440, 375])
+def test_watisempty_slider(browser, base_url, width):
+    """The video and four screenshots side by side, all the same size; arrows and keys scroll the strip."""
+    ctx, page, errors = _open(browser, base_url + "projects.html", viewport={"width": width, "height": 900})
+    try:
+        slider = page.locator("#watisempty .slider")
+        slider.scroll_into_view_if_needed()
+        media = slider.locator("video, img")
+        assert media.evaluate_all("m => m.map(e => e.getAttribute('src').split('/').pop())") == [
+            "watisempty.mp4", *(f"watisempty-{n}.webp" for n in range(1, 5))]
+        assert len({(round(b["width"]), round(b["height"])) for b in (media.nth(n).bounding_box() for n in range(5))}) == 1
+
+        boxes = [media.nth(n).bounding_box() for n in range(5)]
+        assert len({round(b["y"]) for b in boxes}) == 1
+        assert all(0 < b["x"] - (a["x"] + a["width"]) < 20 for a, b in zip(boxes, boxes[1:]))
+        assert boxes[1]["x"] < slider.bounding_box()["x"] + slider.bounding_box()["width"]    # more than one in view
+
+        def at(x):          # the strip has scrolled to x
+            page.wait_for_function("x => Math.abs(document.querySelector('.slider-track').scrollLeft - x) < 1.5", arg=x)
+        end = page.evaluate("(t => t.scrollWidth - t.clientWidth)(document.querySelector('.slider-track'))")
+        prev, nxt = slider.get_by_label("Previous"), slider.get_by_label("Next")
+        assert prev.get_attribute("aria-disabled") == "true"
+        presses = 0
+        while nxt.get_attribute("aria-disabled") == "false":
+            nxt.click()
+            presses += 1
+            if nxt.get_attribute("aria-disabled") == "false":       # a slide is centred, clear of the arrows' fades
+                page.wait_for_function("""() => {
+                    const mid = e => { const r = e.getBoundingClientRect(); return (r.left + r.right) / 2; };
+                    const t = document.querySelector('.slider-track');
+                    return t.scrollLeft > 0 && [...t.children].some(s => Math.abs(mid(s) - mid(t)) < 1.5); }""")
+        at(end)
+        assert presses == (2 if width == 1440 else 4)
+        last, card = media.nth(4).bounding_box(), slider.bounding_box()
+        assert last["x"] + last["width"] <= card["x"] + card["width"]                          # last one fully shown
+        page.wait_for_function("[...document.querySelectorAll('#watisempty img')].every(i => i.complete && i.naturalWidth === 720)")
+        for _ in range(presses):            # quick presses add up
+            page.keyboard.press("ArrowLeft")
+        at(0)
+        assert prev.get_attribute("aria-disabled") == "true"
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert errors == []
+    finally:
+        ctx.close()
+
+
+def test_watisempty_pause_button(browser, base_url):
+    """Hidden until the video is hovered, in the middle of it; the card is trimmed evenly round the slides."""
+    ctx, page, _ = _open(browser, base_url + "projects.html")
+    try:
+        slider = page.locator("#watisempty .slider")
+        slider.scroll_into_view_if_needed()
+        video, btn = slider.locator("video"), slider.locator(".slider-play")
+        s, v, b = (e.bounding_box() for e in (slider, video, btn))
+        assert abs((v["y"] - s["y"]) - (s["y"] + s["height"] - v["y"] - v["height"])) < 1.5
+        for pos, size in (("x", "width"), ("y", "height")):
+            assert abs(v[pos] + v[size] / 2 - b[pos] - b[size] / 2) < 1.5
+        opacity = "o => getComputedStyle(document.querySelector('.slider-play')).opacity === o"
+        # (This Chromium can't decode H.264, so only check it starts hidden where the video can play.)
+        page.mouse.move(0, 0)
+        if page.evaluate("document.createElement('video').canPlayType('video/mp4; codecs=\"avc1.640020\"')"):
+            page.wait_for_function(opacity, arg="0")
+        video.hover(position={"x": 40, "y": 60})
+        page.wait_for_function(opacity, arg="1")
+    finally:
+        ctx.close()
+
+
 def test_projects_page(browser, base_url):
     ctx, page, errors = _open(browser, base_url + "projects.html")
     try:

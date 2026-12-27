@@ -5,7 +5,7 @@ Source for my personal website, [jasper-zhang.com](https://jasper-zhang.com). I'
 ## What's on the site
 
 - **Home** (`index.html`): my name and title over a contour map of a hike I've done (see below).
-- **Projects** (`projects.html`): one section per project (title, photo, text).
+- **Projects** (`projects.html`): one section per project (title, photo or slider, text).
 - **Photography** (`photography.html`): a silent looping video banner (`video/`) above a grid of
   galleries. Each card opens a `gallery-<name>.html` page,
   where clicking a photo shows it enlarged with its title (`gallery.js`).
@@ -129,12 +129,14 @@ YAML file and build again.
 ├── styles.css                  # all styles
 ├── main.js                     # footer year and copy-email button
 ├── gallery.js                  # enlarged photo view on gallery pages
+├── slider.js                   # photo/video slider on the Projects page
 ├── hero-topo.js                # picks, shows and animates the hero map
 ├── favicon.ico
 ├── apple-touch-icon.png
 ├── fonts/                      # Source Serif 4 (WOFF2) and its license
 ├── images/galleries/<slug>/    # web copies of gallery photos
-├── video/                      # Photography banner: full-size and phone MP4s, and a still poster
+├── images/projects/<project>/  # project photos and screenshots
+├── video/                      # Photography banner (full-size and phone) and WATisEmpty demo, with still posters
 ├── topo/                       # built maps: <slug>.svg, <slug>.webp, manifest.json
 ├── hikes/
 │   ├── _template.yaml          # every config option, commented

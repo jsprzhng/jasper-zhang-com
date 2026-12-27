@@ -252,6 +252,47 @@ main { flex: 1; padding-top: var(--nav-h); }
     border-radius: 10px; background: var(--card);
 }
 .project-media .placeholder { display: grid; place-items: center; color: var(--muted); font-size: 14px; border: 1px solid var(--border); }
+/* Slider (slider.js): phone-shaped slides side by side in one strip, as wide as a photo. */
+.slider { position: relative; overflow: hidden; border-radius: 10px; background: var(--card); }
+.slider-track {
+    --pad: 24px;
+    display: flex; gap: 16px; margin: 0; padding: var(--pad); list-style: none;
+    overflow-x: auto; scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain; scrollbar-width: none;
+}
+.slider-track::-webkit-scrollbar { display: none; }
+.slider-track > li { flex: none; width: min(260px, 60vw); position: relative; scroll-snap-align: center; }
+.slider-track img, .slider-track video {
+    display: block; width: 100%; height: auto; aspect-ratio: 720 / 1470;
+    object-fit: cover; border-radius: 16px; background: #f8f8fb;
+}
+.slider-track video { cursor: pointer; }
+.slider button { padding: 0; border: 0; background: none; color: var(--fg); cursor: pointer; transition: color .15s, opacity .2s; }
+.slider button:hover { color: var(--accent); }
+.slider button:focus-visible, .slider-track:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+/* Each arrow sits on a fade at its edge of the strip, shown only when there's more that way */
+.slider .slider-arrow {
+    position: absolute; top: 0; bottom: 0; width: 64px;
+    display: flex; align-items: center; font-family: inherit; font-size: 44px; line-height: 1;
+}
+.slider .slider-prev { left: 0; padding-left: 16px; background: linear-gradient(to right, var(--card) 45%, transparent); }
+.slider .slider-next { right: 0; padding-right: 16px; justify-content: flex-end; background: linear-gradient(to left, var(--card) 45%, transparent); }
+.slider button[aria-disabled="true"] { opacity: 0; pointer-events: none; }
+@media (max-width: 640px) {
+    .slider-track { --pad: 16px; gap: 12px; }
+    .slider .slider-arrow { width: 52px; }
+    .slider .slider-prev { padding-left: 10px; } .slider .slider-next { padding-right: 10px; }
+}
+/* Pause/play, in the middle of the video: shown on hover or keyboard focus, and while it's paused.
+   On touch screens, where there's no hover, tapping the video pauses it. */
+.slider .slider-play {
+    position: absolute; top: 50%; left: 50%; translate: -50% -50%; width: 64px; height: 64px;
+    display: grid; place-items: center; border-radius: 50%; background: rgb(5 14 9 / .65); opacity: 0;
+}
+.slider .slider-play.is-shown, .slider .slider-play:focus-visible { opacity: 1; }
+@media (hover: hover) { .slider-track > li:hover .slider-play { opacity: 1; } }
+.slider-play::before { content: ""; width: 20px; height: 22px; background: currentColor; clip-path: polygon(0 0, 35% 0, 35% 100%, 0 100%, 0 0, 65% 0, 100% 0, 100% 100%, 65% 100%, 65% 0); }
+.slider-play.is-paused::before { translate: 2px 0; clip-path: polygon(0 0, 100% 50%, 0 100%); }
 .project-body { max-width: 68ch; }
 .project-body p { margin: 0 0 16px; }
 .project-body h3 {
@@ -412,5 +453,5 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
 .footer-icon:focus-visible, .footer-contact a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
-    nav a, .gallery-card img, .gallery-card-title::after, .back-link, .lightbox button { transition: none; }
+    nav a, .gallery-card img, .gallery-card-title::after, .back-link, .lightbox button, .slider button { transition: none; }
 }
