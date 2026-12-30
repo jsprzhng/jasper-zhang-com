@@ -237,8 +237,11 @@ main { flex: 1; padding-top: var(--nav-h); }
 .project-list { list-style: none; margin: 40px 0 0; padding: 0; }
 .project {
     border-top: 1px solid var(--muted);
-    padding: 28px 0 72px;
+    padding: 28px 0 0;
 }
+/* The rule between two projects sits midway between them (the text above it adds a 16px margin) */
+.project-list > li:not(:last-child) .project { padding-bottom: 42px; }
+.project-list > li + li .project { padding-top: 58px; }
 .project-list > li:last-child .project { padding-bottom: 24px; }
 .project-head { margin-bottom: 28px; }
 .project h2 {

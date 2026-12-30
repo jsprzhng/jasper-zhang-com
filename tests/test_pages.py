@@ -321,6 +321,9 @@ def test_projects_page(browser, base_url):
         assert link.get_attribute("href") == "https://github.com/jsprzhng/WATisEmpty"
         assert page.locator("#wheel-cover img").evaluate("i => i.complete && i.naturalWidth > 0 && Math.abs(i.clientWidth / i.clientHeight - 16 / 9) < .01")
         assert "coming soon" not in page.locator("main").inner_text().lower()
+        above, rule, below = page.evaluate("""['#wheel-cover .project-summary', '#watisempty', '#watisempty h2'].map(
+            (s, i) => document.querySelector(s).getBoundingClientRect()[i ? 'top' : 'bottom'])""")
+        assert abs((rule - above) - (below - rule)) < 2                       # the line is midway between projects
         first, second = (page.locator(".project").nth(n).bounding_box() for n in (0, 1))
         assert second["y"] > first["y"] + first["height"] - 1                 # one after another, not side by side
         assert _menu(page) == ["projects.html", "photography.html"] and errors == []
