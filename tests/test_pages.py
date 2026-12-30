@@ -313,13 +313,14 @@ def test_projects_page(browser, base_url):
     ctx, page, errors = _open(browser, base_url + "projects.html")
     try:
         assert page.locator(".project h2").all_inner_texts() == ["Detachable Rear Wheel Cover", "WATisEmpty"]
-        assert "projects coming soon" not in page.locator("main").inner_text().lower()
         summary, link = page.locator("#watisempty .project-summary"), page.locator("#watisempty .project-link a")
         assert page.locator(".project-summary").evaluate_all(                     # each description is one line
             "all => all.length === 2 && all.every(e => e.offsetHeight < 1.9 * parseFloat(getComputedStyle(e).fontSize))")
         assert link.bounding_box()["y"] > summary.bounding_box()["y"] + summary.bounding_box()["height"] - 1
         assert link.inner_text() == "GitHub" and link.get_attribute("target") == "_blank"
         assert link.get_attribute("href") == "https://github.com/jsprzhng/WATisEmpty"
+        assert page.locator("#wheel-cover img").evaluate("i => i.complete && i.naturalWidth > 0 && Math.abs(i.clientWidth / i.clientHeight - 16 / 9) < .01")
+        assert "coming soon" not in page.locator("main").inner_text().lower()
         first, second = (page.locator(".project").nth(n).bounding_box() for n in (0, 1))
         assert second["y"] > first["y"] + first["height"] - 1                 # one after another, not side by side
         assert _menu(page) == ["projects.html", "photography.html"] and errors == []

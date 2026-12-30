@@ -251,7 +251,7 @@ main { flex: 1; padding-top: var(--nav-h); }
 .project-link a:hover { color: var(--fg); }
 .project-media { margin: 0 0 28px; }
 .project-media img, .project-media .placeholder {
-    display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover;
+    display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover;
     border-radius: 10px; background: var(--card);
 }
 .project-media .placeholder { display: grid; place-items: center; color: var(--muted); font-size: 14px; border: 1px solid var(--border); }
